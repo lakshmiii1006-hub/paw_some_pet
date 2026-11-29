@@ -187,5 +187,40 @@ router.get('/', async (req, res) => {
     });
   }
 });
+// DELETE A PET LISTING CREATED BY THE LOGGED-IN USER
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    // Only owners, rescuers, and shelters can delete listings
+    if (!['owner', 'rescuer', 'shelter'].includes(req.user.role)) {
+      return res.status(403).json({
+        message: 'You are not allowed to delete pet listings'
+      });
+    }
+
+    // Find and delete only if the pet belongs to the logged-in user
+    const deletedPet = await Pet.findOneAndDelete({
+      _id: req.params.id,
+      owner: req.user.id
+    });
+
+    if (!deletedPet) {
+      return res.status(404).json({
+        message: 'Pet listing not found or you do not have permission to delete it'
+      });
+    }
+
+    res.status(200).json({
+      message: 'Pet listing deleted successfully',
+      petId: deletedPet._id
+    });
+
+  } catch (error) {
+    console.error('Delete Pet Error:', error);
+
+    res.status(500).json({
+      message: 'Failed to delete pet listing'
+    });
+  }
+});
 
 export default router;
