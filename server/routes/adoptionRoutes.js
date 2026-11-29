@@ -15,7 +15,7 @@ const allowedOwnerRoles = ['owner', 'rescuer', 'shelter'];
 router.post('/:petId', protect, async (req, res) => {
   try {
     const { petId } = req.params;
-    const { message } = req.body;
+    const { message, phoneNumber } = req.body;
 
     if (req.user.role !== 'adopter') {
       return res.status(403).json({
@@ -26,6 +26,31 @@ router.post('/:petId', protect, async (req, res) => {
     if (!mongoose.isValidObjectId(petId)) {
       return res.status(400).json({
         message: 'Invalid pet ID.'
+      });
+    }
+
+    // Validate phone number
+    const cleanedPhone = String(phoneNumber || '').replace(/\D/g, '');
+
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      return res.status(400).json({
+        message: 'Please provide a valid 10-digit Indian mobile number.'
+      });
+    }
+
+    // Validate message
+    if (
+      message !== undefined &&
+      typeof message !== 'string'
+    ) {
+      return res.status(400).json({
+        message: 'Invalid introduction message.'
+      });
+    }
+
+    if (typeof message === 'string' && message.trim().length > 1000) {
+      return res.status(400).json({
+        message: 'Message cannot exceed 1000 characters.'
       });
     }
 
@@ -64,9 +89,11 @@ router.post('/:petId', protect, async (req, res) => {
       });
     }
 
+    // Save adoption request with phone number
     const adoptionRequest = await AdoptionRequest.create({
       pet: petId,
       adopter: req.user.id,
+      phoneNumber: cleanedPhone,
       message: typeof message === 'string'
         ? message.trim()
         : ''

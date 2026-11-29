@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose';
 
 const adoptionRequestSchema = new mongoose.Schema({
@@ -12,6 +11,13 @@ const adoptionRequestSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
+  },
+
+  phoneNumber: {
+    type: String,
+    required: true,
+    trim: true,
+    match: [/^[6-9]\d{9}$/, 'Please enter a valid 10-digit mobile number.']
   },
 
   message: {

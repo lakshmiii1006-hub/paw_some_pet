@@ -25,6 +25,7 @@ function getAuthUser() {
 // PET DETAILS MODAL
 function PetDetails({ pet, onClose, token, user }) {
   const [message, setMessage] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [requestSuccess, setRequestSuccess] = useState('');
   const [requestError, setRequestError] = useState('');
@@ -48,6 +49,7 @@ function PetDetails({ pet, onClose, token, user }) {
     { label: 'Status', value: pet.status || 'Available' },
   ].filter((item) => item.value);
 
+  // SUBMIT ADOPTION REQUEST
   const submitRequest = async (event) => {
     event.preventDefault();
 
@@ -65,6 +67,15 @@ function PetDetails({ pet, onClose, token, user }) {
       return;
     }
 
+    const cleanedPhone = phoneNumber.replace(/\D/g, '');
+
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setRequestError(
+        'Please enter a valid 10-digit Indian mobile number.'
+      );
+      return;
+    }
+
     try {
       setSubmitting(true);
       setRequestError('');
@@ -76,7 +87,10 @@ function PetDetails({ pet, onClose, token, user }) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({
+          message,
+          phoneNumber: cleanedPhone,
+        }),
       });
 
       const data = await response.json();
@@ -91,7 +105,9 @@ function PetDetails({ pet, onClose, token, user }) {
         data.message ||
           'Your adoption request was submitted successfully.'
       );
+
       setMessage('');
+      setPhoneNumber('');
     } catch (error) {
       setRequestError(error.message);
     } finally {
@@ -117,6 +133,7 @@ function PetDetails({ pet, onClose, token, user }) {
       </button>
 
       <div className="grid md:grid-cols-2">
+
         {/* PET IMAGE */}
         <div className="min-h-[300px] bg-[#E8EEE5] md:min-h-[650px]">
           {pet.image && !imageError ? (
@@ -202,7 +219,8 @@ function PetDetails({ pet, onClose, token, user }) {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-[#788278]">
-                Send a message to take the first step towards adoption.
+                Send your contact details and a message to take the first
+                step towards adoption.
               </p>
 
               {!token ? (
@@ -224,15 +242,49 @@ function PetDetails({ pet, onClose, token, user }) {
                 </div>
               ) : (
                 <form onSubmit={submitRequest} className="mt-4">
+
+                  {/* PHONE NUMBER */}
+                  <label
+                    htmlFor="adoption-phone"
+                    className="mb-2 block text-sm font-semibold text-[#36594A]"
+                  >
+                    Mobile number <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    id="adoption-phone"
+                    name="phoneNumber"
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(event) =>
+                      setPhoneNumber(
+                        event.target.value.replace(/\D/g, '').slice(0, 10)
+                      )
+                    }
+                    placeholder="Enter your 10-digit mobile number"
+                    required
+                    maxLength={10}
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    className="w-full rounded-xl border border-[#DCE1D8] bg-white p-4 text-sm text-[#263B32] outline-none transition focus:border-[#36594A] focus:ring-2 focus:ring-[#36594A]/15"
+                  />
+
+                  <p className="mt-2 text-xs text-[#89958A]">
+                    The pet owner will use this number to contact you
+                    about your adoption request.
+                  </p>
+
+                  {/* INTRODUCTION MESSAGE */}
                   <label
                     htmlFor="adoption-message"
-                    className="mb-2 block text-sm font-semibold text-[#36594A]"
+                    className="mb-2 mt-5 block text-sm font-semibold text-[#36594A]"
                   >
                     Introduce yourself (optional)
                   </label>
 
                   <textarea
                     id="adoption-message"
+                    name="message"
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
                     maxLength={1000}

@@ -710,21 +710,52 @@ function MyListings() {
                         />
                       </div>
 
-                      <div className="mt-6 rounded-2xl border border-[#E7EAE1] bg-[#F8F8F2] p-4 sm:p-5">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#929B8F]">
-                              Applicant
-                            </p>
+<div>
+  <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#929B8F]">
+    Applicant
+  </p>
 
-                            <p className="mt-1.5 text-base font-bold text-[#263B32]">
-                              {request.adopter?.name || 'Adopter'}
-                            </p>
+  <p className="mt-1.5 text-base font-bold text-[#263B32]">
+    {request.adopter?.name || 'Adopter'}
+  </p>
 
-                            <p className="mt-1 text-sm text-[#7B877D]">
-                              {request.adopter?.email || 'Email unavailable'}
-                            </p>
-                          </div>
+  <p className="mt-1 text-sm text-[#7B877D]">
+    {request.adopter?.email || 'Email unavailable'}
+  </p>
+
+  <div className="mt-3">
+    <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#929B8F]">
+      Contact number
+    </p>
+
+    {request.phoneNumber ? (
+      <a
+        href={`tel:${request.phoneNumber}`}
+        className="mt-1.5 inline-flex items-center gap-2 text-sm font-bold text-[#36594A] transition hover:text-[#B87350] hover:underline"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="h-4 w-4"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        >
+          <path
+            d="M21 16.5v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 10.2 18.4a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 3.18 2 2 0 0 1 3.89 1h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.8a2 2 0 0 1-.45 2.11L7.86 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.57 2.8.69A2 2 0 0 1 21 16.5Z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        {request.phoneNumber}
+      </a>
+    ) : (
+      <p className="mt-1.5 text-sm text-[#929B8F]">
+        Not provided
+      </p>
+    )}
+  
+
 
                           <div className="sm:text-right">
                             <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#929B8F]">
