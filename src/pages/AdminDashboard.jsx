@@ -158,6 +158,8 @@ function AdminDashboard() {
   const [recommendationLoading, setRecommendationLoading] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
+  const [deletingReportId, setDeletingReportId] = useState('');
+
   const getToken = () => sessionStorage.getItem('adminToken');
 
   const adminFetch = async (url, options = {}) => {
@@ -357,6 +359,55 @@ function AdminDashboard() {
       setProcessingId('');
     }
   };
+
+
+// DELETE RESCUE REPORT
+const handleDeleteReport = async (report) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to permanently delete rescue report ${
+      report.reportId || report._id
+    }?\n\nThis action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setDeletingReportId(report._id);
+    setRescueMessage('');
+    setRescueError('');
+
+    const data = await adminFetch(`/admin/rescue/${report._id}`, {
+      method: 'DELETE',
+    });
+
+    setReports((previous) =>
+      previous.filter((item) => item._id !== report._id)
+    );
+
+    setRecommendations((previous) => {
+      const updated = { ...previous };
+      delete updated[report._id];
+      return updated;
+    });
+
+    setAdminNotes((previous) => {
+      const updated = { ...previous };
+      delete updated[report._id];
+      return updated;
+    });
+
+    setRescueMessage(
+      data.imageDeleted
+        ? 'Rescue report and its image deleted successfully.'
+        : 'Rescue report deleted. The Cloudinary image may need manual cleanup.'
+    );
+  } catch (err) {
+    setRescueError(err.message);
+  } finally {
+    setDeletingReportId('');
+  }
+};
+
 
   // UPDATE RESCUE STATUS
   const handleStatusUpdate = async (reportId, status) => {
@@ -857,7 +908,25 @@ function AdminDashboard() {
                           Submitted {formatDate(report.createdAt)}
                         </p>
                       </div>
-                      <StatusBadge status={report.status} />
+                     
+<div className="flex flex-wrap items-center gap-3">
+  <StatusBadge status={report.status} />
+
+  <button
+    type="button"
+    onClick={() => handleDeleteReport(report)}
+    disabled={
+      deletingReportId === reportId ||
+      processingId === reportId
+    }
+    className="rounded-xl border border-red-200 bg-white px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {deletingReportId === reportId
+      ? 'Deleting...'
+      : 'Delete report'}
+  </button>
+</div>
+
                     </div>
 
                     <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[260px_1fr]">

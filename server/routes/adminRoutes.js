@@ -7,6 +7,7 @@ import RescueReport from '../models/RescueReport.js';
 import RescueProvider from '../models/RescueProvider.js';
 
 import { protect, allowRoles } from '../middleware/auth.js';
+import cloudinary from '../config/cloudinary.js';
 
 const router = express.Router();
 
@@ -286,6 +287,118 @@ router.get('/rescue/reports', async (req, res) => {
     });
   }
 });
+
+
+// 9. DELETE A RESCUE REPORT (ADMIN ONLY)
+router.delete('/rescue/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid rescue report ID'
+      });
+    }
+
+    const report = await RescueReport.findById(id);
+
+    if (!report) {
+      return res.status(404).json({
+        message: 'Rescue report not found'
+      });
+    }
+
+    const assignedProviderId = report.assignedProvider;
+    const imageUrl = report.image;
+
+    // Delete the MongoDB report.
+    // This also invalidates its report ID and tracking token.
+    await RescueReport.deleteOne({ _id: report._id });
+
+    // Release the assigned provider only when:
+    // 1. The provider is currently Busy.
+    // 2. They have no other active rescue cases.
+    if (assignedProviderId) {
+      try {
+        const otherActiveCase = await RescueReport.exists({
+          assignedProvider: assignedProviderId,
+          status: {
+            $in: ['Assigned', 'Rescue in Progress']
+          }
+        });
+
+        if (!otherActiveCase) {
+          await RescueProvider.updateOne(
+            {
+              _id: assignedProviderId,
+              availability: 'Busy'
+            },
+            {
+              $set: { availability: 'Available' }
+            }
+          );
+        }
+      } catch (providerError) {
+        console.error(
+          'Provider availability cleanup error:',
+          providerError
+        );
+      }
+    }
+
+    // Extract Cloudinary public_id from the stored image URL.
+    let imageDeleted = false;
+
+    if (imageUrl) {
+      try {
+        const imagePath = new URL(imageUrl).pathname;
+        const uploadMarker = '/image/upload/';
+        const uploadIndex = imagePath.indexOf(uploadMarker);
+
+        if (uploadIndex !== -1) {
+          let publicId = imagePath.slice(
+            uploadIndex + uploadMarker.length
+          );
+
+          // Remove Cloudinary version prefix, e.g. v123456789/
+          publicId = publicId.replace(/^v\d+\//, '');
+
+          // Remove image extension.
+          publicId = publicId.replace(/\.[^/.]+$/, '');
+
+          publicId = decodeURIComponent(publicId);
+
+          if (publicId) {
+            const result = await cloudinary.uploader.destroy(
+              publicId,
+              { resource_type: 'image' }
+            );
+
+            imageDeleted = result.result === 'ok';
+          }
+        }
+      } catch (cloudinaryError) {
+        console.error(
+          'Cloudinary image deletion error:',
+          cloudinaryError
+        );
+      }
+    }
+
+    return res.status(200).json({
+      message: 'Rescue report deleted successfully.',
+      imageDeleted
+    });
+
+  } catch (error) {
+    console.error('Delete Rescue Report Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to delete rescue report.'
+    });
+  }
+});
+
 
 
 // 9. GET NEAREST SUITABLE VERIFIED PROVIDERS FOR A REPORT
