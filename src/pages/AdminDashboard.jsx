@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 const API_BASE = (
   import.meta.env.VITE_API_URL || 'https://paw-some-pet.onrender.com'
@@ -14,38 +14,63 @@ const RESCUE_STATUSES = [
   'Rescue in Progress',
   'Rescued',
   'Closed',
-  'Rejected'
+  'Rejected',
 ];
 
-const statusColors = {
-  'Pending Review': 'bg-orange-100 text-orange-800',
-  'Awaiting Assignment': 'bg-yellow-100 text-yellow-800',
-  Assigned: 'bg-blue-100 text-blue-800',
-  'Rescue in Progress': 'bg-indigo-100 text-indigo-800',
-  Rescued: 'bg-green-100 text-green-800',
-  Closed: 'bg-gray-100 text-gray-700',
-  Rejected: 'bg-red-100 text-red-800'
+const COLORS = {
+  background: '#F7F5EF',
+  forest: '#36594A',
+  deep: '#263B32',
+  terracotta: '#B87350',
+  sage: '#E8EEE5',
+  peach: '#F0E2D8',
+  muted: '#777D73',
 };
+
+const STATUS_STYLES = {
+  'Pending Review': 'bg-amber-50 text-amber-800 border-amber-200',
+  'Awaiting Assignment': 'bg-orange-50 text-orange-800 border-orange-200',
+  Assigned: 'bg-blue-50 text-blue-800 border-blue-200',
+  'Rescue in Progress': 'bg-purple-50 text-purple-800 border-purple-200',
+  Rescued: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Closed: 'bg-stone-100 text-stone-700 border-stone-200',
+  Rejected: 'bg-red-50 text-red-700 border-red-200',
+  Approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Verified: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+};
+
+function StatusBadge({ status }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold ${
+        STATUS_STYLES[status] ||
+        'border-stone-200 bg-stone-100 text-stone-700'
+      }`}
+    >
+      {status || 'Unknown'}
+    </span>
+  );
+}
 
 function SectionHeading({ eyebrow, title, description, count }) {
   return (
-    <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#C77A0A]">
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#B87350]">
           {eyebrow}
         </p>
-        <h2 className="mt-2 text-2xl font-black text-[#082F40] sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-[#263B32] sm:text-3xl">
           {title}
         </h2>
         {description && (
-          <p className="mt-2 text-sm leading-6 text-[#718084]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#777D73]">
             {description}
           </p>
         )}
       </div>
 
       {count !== undefined && (
-        <span className="inline-flex w-fit items-center rounded-full bg-[#FCE8C5] px-4 py-2 text-sm font-extrabold text-[#A85B00]">
+        <span className="rounded-full bg-[#E8EEE5] px-4 py-2 text-sm font-bold text-[#36594A]">
           {count} {count === 1 ? 'item' : 'items'}
         </span>
       )}
@@ -55,41 +80,82 @@ function SectionHeading({ eyebrow, title, description, count }) {
 
 function EmptyState({ title, description }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#D8D1C3] bg-[#FAF6EC] px-5 py-12 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FCE8C5] text-2xl text-[#A85B00]">
-        —
+    <div className="rounded-2xl border border-dashed border-[#D8DED4] bg-[#FBFAF7] px-6 py-12 text-center">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8EEE5] text-xl text-[#36594A]">
+        ✓
       </div>
-      <h3 className="mt-4 text-lg font-extrabold text-[#082F40]">
-        {title}
-      </h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#718084]">
+      <h3 className="text-base font-bold text-[#263B32]">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#777D73]">
         {description}
       </p>
     </div>
   );
 }
 
+function Message({ children, type = 'success' }) {
+  if (!children) return null;
+
+  const styles =
+    type === 'error'
+      ? 'border-red-200 bg-red-50 text-red-700'
+      : 'border-[#D5E2D3] bg-[#E8EEE5] text-[#36594A]';
+
+  return (
+    <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${styles}`}>
+      {children}
+    </div>
+  );
+}
+
+function InfoItem({ label, value }) {
+  if (!value && value !== 0) return null;
+
+  return (
+    <div className="min-w-0">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#92958C]">
+        {label}
+      </p>
+      <p className="mt-1 break-words text-sm font-medium text-[#39483D]">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function formatDate(value) {
+  if (!value) return 'Date unavailable';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 function AdminDashboard() {
-  // Pet approval states
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  // Rescue management states
   const [providers, setProviders] = useState([]);
   const [reports, setReports] = useState([]);
   const [verifiedProviders, setVerifiedProviders] = useState([]);
-  const [verifiedProvidersLoading, setVerifiedProvidersLoading] = useState(false);
+  const [verifiedProvidersLoading, setVerifiedProvidersLoading] =
+    useState(false);
   const [verifiedProvidersError, setVerifiedProvidersError] = useState('');
+
   const [rescueLoading, setRescueLoading] = useState(true);
   const [rescueError, setRescueError] = useState('');
   const [rescueMessage, setRescueMessage] = useState('');
 
-  // Processing states
-  const [processingId, setProcessingId] = useState(null);
+  const [processingId, setProcessingId] = useState('');
   const [recommendations, setRecommendations] = useState({});
-  const [recommendationLoading, setRecommendationLoading] = useState(null);
+  const [recommendationLoading, setRecommendationLoading] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
   const getToken = () => sessionStorage.getItem('adminToken');
@@ -98,41 +164,39 @@ function AdminDashboard() {
     const token = getToken();
 
     if (!token) {
-      throw new Error('Please login as admin first.');
+      throw new Error('Admin authentication is missing. Please log in again.');
     }
 
     const response = await fetch(`${API_URL}${url}`, {
       ...options,
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        Authorization: `Bearer ${token}`,
         ...options.headers,
-        Authorization: `Bearer ${token}`
-      }
+      },
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.message || 'Request failed');
+      throw new Error(data.message || 'Something went wrong.');
     }
 
     return data;
   };
 
   // PET APPROVALS
-  const fetchPendingPets = async () => {
+  const fetchPendingPets = useCallback(async () => {
     try {
-      setLoading(true);
       setError('');
-
       const data = await adminFetch('/admin/pets/pending');
-      setPets(data.pets || []);
+      setPets(Array.isArray(data) ? data : data.pets || []);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const handleReview = async (petId, action) => {
     try {
@@ -141,46 +205,56 @@ function AdminDashboard() {
       setError('');
 
       await adminFetch(`/admin/pets/${petId}/${action}`, {
-        method: 'PATCH'
+        method: 'PATCH',
       });
 
-      setPets((previous) =>
-        previous.filter((pet) => pet._id !== petId)
-      );
+      setPets((previous) => previous.filter((pet) => pet._id !== petId));
 
       setMessage(
         action === 'approve'
-          ? 'Pet listing approved successfully!'
-          : 'Pet listing rejected successfully!'
+          ? 'Pet listing approved successfully.'
+          : 'Pet listing rejected successfully.'
       );
     } catch (err) {
       setError(err.message);
     } finally {
-      setProcessingId(null);
+      setProcessingId('');
     }
   };
 
   // RESCUE DATA
-  const fetchRescueData = async () => {
+  const fetchRescueData = useCallback(async () => {
     try {
-      setRescueLoading(true);
       setRescueError('');
 
       const [providerData, reportData, verifiedData] = await Promise.all([
         adminFetch('/admin/providers/pending'),
         adminFetch('/admin/rescue/reports'),
-        adminFetch('/admin/providers/verified')
+        adminFetch('/admin/providers/verified'),
       ]);
 
-      setProviders(providerData.providers || []);
-      setReports(reportData.reports || []);
-      setVerifiedProviders(verifiedData.providers || []);
+      setProviders(
+        Array.isArray(providerData)
+          ? providerData
+          : providerData.providers || []
+      );
+
+      setReports(
+        Array.isArray(reportData) ? reportData : reportData.reports || []
+      );
+
+      setVerifiedProviders(
+        Array.isArray(verifiedData)
+          ? verifiedData
+          : verifiedData.providers || []
+      );
     } catch (err) {
       setRescueError(err.message);
     } finally {
       setRescueLoading(false);
+      setVerifiedProvidersLoading(false);
     }
-  };
+  }, []);
 
   const fetchVerifiedProviders = async () => {
     try {
@@ -188,11 +262,12 @@ function AdminDashboard() {
       setVerifiedProvidersError('');
 
       const data = await adminFetch('/admin/providers/verified');
-      setVerifiedProviders(data.providers || []);
-    } catch (err) {
-      setVerifiedProvidersError(
-        err.message || 'Failed to load verified providers'
+
+      setVerifiedProviders(
+        Array.isArray(data) ? data : data.providers || []
       );
+    } catch (err) {
+      setVerifiedProvidersError(err.message);
     } finally {
       setVerifiedProvidersLoading(false);
     }
@@ -201,7 +276,7 @@ function AdminDashboard() {
   useEffect(() => {
     fetchPendingPets();
     fetchRescueData();
-  }, []);
+  }, [fetchPendingPets, fetchRescueData]);
 
   // PROVIDER VERIFICATION
   const handleProviderReview = async (providerId, action) => {
@@ -211,7 +286,7 @@ function AdminDashboard() {
       setRescueError('');
 
       await adminFetch(`/admin/providers/${providerId}/${action}`, {
-        method: 'PATCH'
+        method: 'PATCH',
       });
 
       setProviders((previous) =>
@@ -220,7 +295,7 @@ function AdminDashboard() {
 
       setRescueMessage(
         action === 'verify'
-          ? 'Provider verified successfully!'
+          ? 'Provider verified successfully.'
           : 'Provider application rejected.'
       );
 
@@ -230,7 +305,7 @@ function AdminDashboard() {
     } catch (err) {
       setRescueError(err.message);
     } finally {
-      setProcessingId(null);
+      setProcessingId('');
     }
   };
 
@@ -246,12 +321,12 @@ function AdminDashboard() {
 
       setRecommendations((previous) => ({
         ...previous,
-        [reportId]: data
+        [reportId]: data,
       }));
     } catch (err) {
       setRescueError(err.message);
     } finally {
-      setRecommendationLoading(null);
+      setRecommendationLoading('');
     }
   };
 
@@ -264,21 +339,22 @@ function AdminDashboard() {
 
       await adminFetch(`/admin/rescue/${reportId}/assign`, {
         method: 'PATCH',
-        body: JSON.stringify({ providerId })
+        body: JSON.stringify({ providerId }),
       });
 
-      setRescueMessage('Provider assigned successfully!');
+      setRescueMessage('Rescue provider assigned successfully.');
+
+      setRecommendations((previous) => {
+        const updated = { ...previous };
+        delete updated[reportId];
+        return updated;
+      });
 
       await fetchRescueData();
-
-      setRecommendations((previous) => ({
-        ...previous,
-        [reportId]: undefined
-      }));
     } catch (err) {
       setRescueError(err.message);
     } finally {
-      setProcessingId(null);
+      setProcessingId('');
     }
   };
 
@@ -293,206 +369,179 @@ function AdminDashboard() {
         method: 'PATCH',
         body: JSON.stringify({
           status,
-          adminNotes: adminNotes[reportId] || ''
-        })
+          adminNotes: adminNotes[reportId] || '',
+        }),
       });
 
-      setRescueMessage('Rescue report updated successfully!');
-
+      setRescueMessage('Rescue report status updated successfully.');
       await fetchRescueData();
     } catch (err) {
       setRescueError(err.message);
     } finally {
-      setProcessingId(null);
+      setProcessingId('');
     }
   };
 
   const refreshAll = async () => {
-    await Promise.all([
-      fetchPendingPets(),
-      fetchRescueData()
-    ]);
+    setLoading(true);
+    setRescueLoading(true);
+
+    await Promise.all([fetchPendingPets(), fetchRescueData()]);
   };
 
-  const statCards = [
+  const stats = [
     {
       label: 'Pending Pet Approvals',
       value: pets.length,
-      detail: 'Listings waiting for review',
-      numberColor: 'text-[#C77A0A]'
+      detail: 'Listings awaiting review',
+      icon: '01',
+      background: 'bg-[#E8EEE5]',
     },
     {
       label: 'Provider Applications',
       value: providers.length,
-      detail: 'Rescue partners awaiting verification',
-      numberColor: 'text-[#16718A]'
+      detail: 'Applications to verify',
+      icon: '02',
+      background: 'bg-[#F0E2D8]',
     },
     {
       label: 'Rescue Reports',
       value: reports.length,
-      detail: 'Reported animals needing attention',
-      numberColor: 'text-[#C34C3C]'
+      detail: 'Reports in the system',
+      icon: '03',
+      background: 'bg-[#E8EDEB]',
     },
     {
       label: 'Verified Providers',
       value: verifiedProviders.length,
       detail: 'Approved rescue partners',
-      numberColor: 'text-[#27845A]'
-    }
+      icon: '04',
+      background: 'bg-[#F4EBDD]',
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFF8EA] text-[#082F40]">
+    <div className="min-h-screen bg-[#F7F5EF] text-[#263B32]">
+      {/* HERO */}
+      <section className="px-4 pb-8 pt-8 sm:px-6 lg:px-10">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[30px] bg-[#263B32] px-6 py-10 shadow-xl sm:px-10 sm:py-14 lg:px-14">
+          <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-[#36594A]/60 blur-3xl" />
 
-      <style>{`
-        @keyframes adminRise {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .admin-rise {
-          animation: adminRise .55s ease-out both;
-        }
-
-        .admin-card {
-          animation: adminRise .5s ease-out both;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .admin-rise,
-          .admin-card {
-            animation: none !important;
-          }
-        }
-      `}</style>
-
-      {/* HERO HEADER */}
-      <section className="bg-[#F39200] px-4 pb-8 pt-6 sm:px-8 sm:pt-10">
-        <div className="mx-auto max-w-[1450px] overflow-hidden rounded-[30px] bg-[#082F40] px-6 py-10 text-white shadow-xl sm:rounded-[38px] sm:px-10 sm:py-14 lg:px-14">
-
-          <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-
-            <div className="admin-rise">
-              <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#F8B84B]">
+          <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#DCE6DC]">
+                <span className="h-2 w-2 rounded-full bg-[#B87350]" />
                 PawsomeAdapt Administration
-              </span>
+              </div>
 
-              <h1 className="mt-6 text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-                Making every
-                <br />
-                <span className="text-[#F8B84B]">rescue count.</span>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Manage with
+                <span className="block text-[#D7B69E]">purpose.</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-7 text-[#C0D0D3] sm:text-base">
-                Manage pet listings, verify rescue partners and coordinate
-                animal rescue activities from one place.
+              <p className="mt-5 max-w-xl text-sm leading-7 text-white/65 sm:text-base">
+                Oversee pet listings, verify rescue partners and coordinate
+                animal welfare reports from one central workspace.
               </p>
-
-              <button
-                type="button"
-                onClick={refreshAll}
-                className="mt-7 rounded-full bg-[#F39200] px-7 py-3.5 text-sm font-extrabold text-[#082F40] transition hover:-translate-y-1 hover:bg-[#FFAD28]"
-              >
-                Refresh dashboard
-              </button>
             </div>
 
-            <div className="hidden h-48 w-48 items-center justify-center rounded-full border border-white/15 bg-white/5 lg:flex">
-              <div className="flex h-36 w-36 items-center justify-center rounded-full bg-[#F39200] text-5xl font-black text-[#082F40]">
-                PA
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={refreshAll}
+              disabled={loading || rescueLoading}
+              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-xl bg-[#F7F5EF] px-6 py-3.5 text-sm font-bold text-[#263B32] transition hover:bg-[#E8EEE5] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="text-lg">↻</span>
+              {loading || rescueLoading ? 'Refreshing...' : 'Refresh dashboard'}
+            </button>
+          </div>
+
+          <div className="relative mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6 text-xs text-white/55">
+            <span>Pet listing moderation</span>
+            <span>Rescue coordination</span>
+            <span>Provider verification</span>
           </div>
         </div>
       </section>
 
-      <main className="mx-auto max-w-[1450px] px-4 pb-20 pt-8 sm:px-8 lg:px-10">
-
-        {/* DASHBOARD COUNTS */}
-        <div className="mb-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {statCards.map((stat, index) => (
-            <div
-              key={stat.label}
-              style={{ animationDelay: `${index * 100}ms` }}
-              className="admin-card rounded-3xl border border-[#E9DFCE] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              <p className="text-sm font-semibold text-[#718084]">
-                {stat.label}
+      <main className="mx-auto max-w-7xl space-y-12 px-4 pb-16 sm:px-6 lg:px-10">
+        {/* STATS */}
+        <section>
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B87350]">
+                Overview
               </p>
-
-              <h2 className={`mt-4 text-4xl font-black ${stat.numberColor}`}>
-                {stat.value}
+              <h2 className="mt-1 text-xl font-bold text-[#263B32]">
+                Dashboard summary
               </h2>
-
-              <p className="mt-2 text-xs text-[#899595]">
-                {stat.detail}
-              </p>
-
-              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[#F0EBDD]">
-                <div
-                  className="h-full rounded-full bg-[#F39200]"
-                  style={{
-                    width: `${Math.min(stat.value * 10, 100)}%`
-                  }}
-                />
-              </div>
             </div>
-          ))}
-        </div>
+            <span className="text-xs text-[#92958C]">
+              Current system activity
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-2xl border border-[#E7E5DC] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.background} text-xs font-bold text-[#36594A]`}
+                  >
+                    {stat.icon}
+                  </div>
+                  <span className="text-3xl font-bold tabular-nums text-[#263B32]">
+                    {stat.value}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-sm font-bold text-[#263B32]">
+                  {stat.label}
+                </h3>
+                <p className="mt-1 text-xs text-[#92958C]">{stat.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* PET APPROVALS */}
-        <section className="mb-10 rounded-[28px] border border-[#E9DFCE] bg-white p-5 shadow-sm sm:p-8">
-
+        <section id="pet-approvals">
           <SectionHeading
-            eyebrow="Listing management"
-            title="Pending Pet Approvals"
-            description="Review new pet listings before they become visible to adopters."
+            eyebrow="01 / Listing moderation"
+            title="Pending pet approvals"
+            description="Review adoption and rehoming listings before they become visible to the community."
             count={pets.length}
           />
 
-          {message && (
-            <div role="status" className="mb-5 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold text-green-800">
-              {message}
-            </div>
-          )}
-
-          {error && (
-            <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
-              {error}
-              <button
-                type="button"
-                onClick={fetchPendingPets}
-                className="ml-3 font-bold underline"
-              >
-                Retry
-              </button>
-            </div>
-          )}
+          <Message>{message}</Message>
+          <Message type="error">{error}</Message>
 
           {loading ? (
-            <p className="py-8 text-center text-sm text-[#718084]">
-              Loading pending listings...
-            </p>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="h-80 animate-pulse rounded-2xl bg-[#E9E7DF]"
+                />
+              ))}
+            </div>
           ) : pets.length === 0 ? (
             <EmptyState
-              title="All caught up!"
-              description="There are no pending pet listings to review right now."
+              title="All caught up"
+              description="There are no pet listings waiting for approval right now."
             />
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {pets.map((pet, index) => (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {pets.map((pet) => (
                 <article
                   key={pet._id}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                  className="admin-card overflow-hidden rounded-3xl border border-[#E9DFCE] bg-[#FFF8EA] transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="overflow-hidden rounded-2xl border border-[#E7E5DC] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="relative h-60 bg-[#F0EBDD]">
+                  <div className="relative h-56 bg-[#E8EEE5]">
                     {pet.image ? (
                       <img
                         src={pet.image}
@@ -500,12 +549,12 @@ function AdminDashboard() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-[#718084]">
-                        Image unavailable
+                      <div className="flex h-full items-center justify-center text-sm text-[#777D73]">
+                        No image available
                       </div>
                     )}
 
-                    <span className="absolute left-4 top-4 rounded-full bg-[#FFF8EA] px-4 py-2 text-xs font-bold text-[#A85B00]">
+                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#36594A]">
                       {pet.listingType || 'Adoption'}
                     </span>
                   </div>
@@ -513,56 +562,43 @@ function AdminDashboard() {
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-xl font-black text-[#082F40]">
+                        <h3 className="text-xl font-bold text-[#263B32]">
                           {pet.name}
                         </h3>
-                        <p className="mt-1 text-sm text-[#718084]">
-                          {pet.type} · {pet.breed}
+                        <p className="mt-1 text-xs text-[#92958C]">
+                          {pet.breed || pet.type || 'Pet listing'}
                         </p>
                       </div>
-
-                      <span className="rounded-full bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800">
-                        Pending
-                      </span>
+                      <StatusBadge status="Pending Review" />
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-                      <div className="rounded-xl bg-white p-3">
-                        <p className="text-xs text-[#899595]">Age</p>
-                        <p className="mt-1 text-sm font-bold text-[#082F40]">
-                          {pet.age ?? 'Not specified'}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl bg-white p-3">
-                        <p className="text-xs text-[#899595]">Gender</p>
-                        <p className="mt-1 text-sm font-bold text-[#082F40]">
-                          {pet.gender || 'Not specified'}
-                        </p>
-                      </div>
+                    <div className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-[#F7F5EF] p-4">
+                      <InfoItem label="Type" value={pet.type} />
+                      <InfoItem label="Age" value={pet.age} />
+                      <InfoItem label="Gender" value={pet.gender} />
+                      <InfoItem label="Breed" value={pet.breed} />
                     </div>
 
-                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-[#718084]">
+                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-[#777D73]">
                       {pet.description || 'No description provided.'}
                     </p>
 
                     <div className="mt-5 grid grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={() => handleReview(pet._id, 'approve')}
                         disabled={processingId === pet._id}
-                        className="rounded-full bg-[#27845A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1D6B48] disabled:opacity-50"
+                        onClick={() => handleReview(pet._id, 'reject')}
+                        className="rounded-xl border border-[#E8D4CA] px-4 py-3 text-xs font-bold text-[#A75D45] transition hover:bg-[#F0E2D8] disabled:opacity-50"
                       >
-                        {processingId === pet._id ? 'Processing...' : 'Approve'}
+                        Reject
                       </button>
-
                       <button
                         type="button"
-                        onClick={() => handleReview(pet._id, 'reject')}
                         disabled={processingId === pet._id}
-                        className="rounded-full bg-[#C34C3C] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#A93B30] disabled:opacity-50"
+                        onClick={() => handleReview(pet._id, 'approve')}
+                        className="rounded-xl bg-[#36594A] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#263B32] disabled:opacity-50"
                       >
-                        {processingId === pet._id ? 'Processing...' : 'Reject'}
+                        {processingId === pet._id ? 'Processing...' : 'Approve'}
                       </button>
                     </div>
                   </div>
@@ -572,79 +608,109 @@ function AdminDashboard() {
           )}
         </section>
 
-        {/* PROVIDER APPLICATIONS */}
-        <section className="mb-10 rounded-[28px] border border-[#E9DFCE] bg-white p-5 shadow-sm sm:p-8">
+        <div className="h-px bg-[#E4E2D9]" />
 
+        {/* PROVIDER APPLICATIONS */}
+        <section id="provider-applications">
           <SectionHeading
-            eyebrow="Partner management"
-            title="Rescue Provider Applications"
-            description="Review and verify NGOs, veterinarians, rescuers and animal shelters."
+            eyebrow="02 / Partner management"
+            title="Provider applications"
+            description="Verify rescue organisations and individual providers before they can receive assigned cases."
             count={providers.length}
           />
 
-          {rescueError && (
-            <div role="alert" className="mb-5 rounded-2xl bg-red-50 px-5 py-4 text-sm text-red-700">
-              {rescueError}
-            </div>
-          )}
+          <Message>{rescueMessage}</Message>
+          <Message type="error">{rescueError}</Message>
 
           {rescueLoading ? (
-            <p className="py-8 text-center text-sm text-[#718084]">
-              Loading provider applications...
-            </p>
+            <div className="grid gap-5 md:grid-cols-2">
+              {[1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-64 animate-pulse rounded-2xl bg-[#E9E7DF]"
+                />
+              ))}
+            </div>
           ) : providers.length === 0 ? (
             <EmptyState
-              title="No applications waiting"
-              description="New rescue provider applications will appear here for verification."
+              title="No pending applications"
+              description="New rescue provider applications will appear here for admin verification."
             />
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
-              {providers.map((provider, index) => (
+              {providers.map((provider) => (
                 <article
                   key={provider._id}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                  className="admin-card rounded-3xl border border-[#E9DFCE] bg-[#FFF8EA] p-5"
+                  className="rounded-2xl border border-[#E7E5DC] bg-white p-6 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-lg font-black text-[#082F40]">
-                        {provider.organizationName || provider.contactPerson || 'Rescue Provider'}
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#B87350]">
+                        Provider application
+                      </p>
+                      <h3 className="mt-2 text-xl font-bold text-[#263B32]">
+                        {provider.organizationName ||
+                          provider.contactPerson ||
+                          'Rescue provider'}
                       </h3>
-                      <p className="mt-1 text-sm text-[#718084]">
-                        {provider.providerType}
+                      <p className="mt-1 text-xs text-[#92958C]">
+                        {provider.providerType || 'Provider'}
                       </p>
                     </div>
-
-                    <span className="rounded-full bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800">
-                      {provider.verificationStatus || 'Pending'}
-                    </span>
+                    <StatusBadge status="Pending Review" />
                   </div>
 
-                  <div className="mt-5 space-y-3 text-sm text-[#607176]">
-                    <p><strong className="text-[#082F40]">Contact:</strong> {provider.contactPerson || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Phone:</strong> {provider.phoneNumber || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Email:</strong> {provider.email || provider.user?.email || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Location:</strong> {provider.location?.address || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Service radius:</strong> {provider.serviceRadius ?? 'Not specified'} km</p>
+                  <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#EEECE5] pt-5 sm:grid-cols-2">
+                    <InfoItem
+                      label="Contact person"
+                      value={provider.contactPerson}
+                    />
+                    <InfoItem label="Phone" value={provider.phoneNumber} />
+                    <InfoItem label="Email" value={provider.email} />
+                    <InfoItem
+                      label="Service radius"
+                      value={
+                        provider.serviceRadius
+                          ? `${provider.serviceRadius} km`
+                          : null
+                      }
+                    />
+                    <div className="sm:col-span-2">
+                      <InfoItem
+                        label="Address"
+                        value={provider.address}
+                      />
+                    </div>
                   </div>
+
+                  {provider.description && (
+                    <p className="mt-5 rounded-xl bg-[#F7F5EF] p-4 text-sm leading-6 text-[#777D73]">
+                      {provider.description}
+                    </p>
+                  )}
 
                   <div className="mt-6 grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      onClick={() => handleProviderReview(provider._id, 'verify')}
                       disabled={processingId === provider._id}
-                      className="rounded-full bg-[#27845A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1D6B48] disabled:opacity-50"
+                      onClick={() =>
+                        handleProviderReview(provider._id, 'reject')
+                      }
+                      className="rounded-xl border border-[#E8D4CA] px-4 py-3 text-xs font-bold text-[#A75D45] transition hover:bg-[#F0E2D8] disabled:opacity-50"
                     >
-                      {processingId === provider._id ? 'Processing...' : 'Verify'}
+                      Reject
                     </button>
-
                     <button
                       type="button"
-                      onClick={() => handleProviderReview(provider._id, 'reject')}
                       disabled={processingId === provider._id}
-                      className="rounded-full bg-[#C34C3C] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#A93B30] disabled:opacity-50"
+                      onClick={() =>
+                        handleProviderReview(provider._id, 'verify')
+                      }
+                      className="rounded-xl bg-[#36594A] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#263B32] disabled:opacity-50"
                     >
-                      {processingId === provider._id ? 'Processing...' : 'Reject'}
+                      {processingId === provider._id
+                        ? 'Processing...'
+                        : 'Verify provider'}
                     </button>
                   </div>
                 </article>
@@ -653,87 +719,79 @@ function AdminDashboard() {
           )}
         </section>
 
+        <div className="h-px bg-[#E4E2D9]" />
+
         {/* VERIFIED PROVIDERS */}
-        <section className="mb-10 rounded-[28px] border border-[#E9DFCE] bg-white p-5 shadow-sm sm:p-8">
+        <section id="verified-providers">
+          <SectionHeading
+            eyebrow="03 / Verified network"
+            title="Verified providers"
+            description="Rescue partners who have passed the verification process."
+            count={verifiedProviders.length}
+          />
 
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-            <SectionHeading
-              eyebrow="Verified network"
-              title="Verified Rescue Providers"
-              description="Check approved provider details and current availability."
-              count={verifiedProviders.length}
-            />
-
+          <div className="mb-5 flex justify-end">
             <button
               type="button"
               onClick={fetchVerifiedProviders}
               disabled={verifiedProvidersLoading}
-              className="rounded-full bg-[#082F40] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#124C60] disabled:opacity-50"
+              className="rounded-xl border border-[#D8DED4] bg-white px-4 py-2.5 text-xs font-bold text-[#36594A] transition hover:bg-[#E8EEE5] disabled:opacity-50"
             >
-              {verifiedProvidersLoading ? 'Refreshing...' : 'Refresh'}
+              {verifiedProvidersLoading ? 'Loading...' : 'Refresh providers'}
             </button>
           </div>
 
-          {verifiedProvidersError && (
-            <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-              {verifiedProvidersError}
-            </p>
-          )}
+          <Message type="error">{verifiedProvidersError}</Message>
 
           {verifiedProvidersLoading && verifiedProviders.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#718084]">
-              Loading verified providers...
-            </p>
+            <div className="h-40 animate-pulse rounded-2xl bg-[#E9E7DF]" />
           ) : verifiedProviders.length === 0 ? (
             <EmptyState
               title="No verified providers yet"
-              description="Providers will appear here after their applications have been approved."
+              description="Once applications are approved, verified rescue partners will be listed here."
             />
           ) : (
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {verifiedProviders.map((provider) => (
                 <article
                   key={provider._id}
-                  className="rounded-3xl border border-[#E9DFCE] bg-[#FFF8EA] p-5"
+                  className="rounded-2xl border border-[#E7E5DC] bg-white p-5 shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-black text-[#082F40]">
-                        {provider.organizationName || provider.contactPerson || 'Rescue Provider'}
-                      </h3>
-                      <p className="mt-1 text-sm text-[#718084]">
-                        {provider.providerType}
-                      </p>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8EEE5] text-sm font-bold text-[#36594A]">
+                      {(
+                        provider.organizationName ||
+                        provider.contactPerson ||
+                        'P'
+                      )
+                        .charAt(0)
+                        .toUpperCase()}
                     </div>
-
-                    <span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800">
-                      {provider.verificationStatus}
-                    </span>
+                    <StatusBadge status="Verified" />
                   </div>
 
-                  <div className="mt-5 space-y-3 text-sm text-[#607176]">
-                    <p><strong className="text-[#082F40]">Contact:</strong> {provider.contactPerson || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Phone:</strong> {provider.phoneNumber || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Email:</strong> {provider.email || provider.user?.email || 'Not provided'}</p>
-                    <p><strong className="text-[#082F40]">Location:</strong> {provider.location?.address || 'Not provided'}</p>
-                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[#263B32]">
+                    {provider.organizationName ||
+                      provider.contactPerson ||
+                      'Rescue provider'}
+                  </h3>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#E9DFCE] pt-4">
-                    <span className="text-sm font-bold text-[#082F40]">
-                      Availability
-                    </span>
+                  <p className="mt-1 text-xs text-[#92958C]">
+                    {provider.providerType || 'Provider'}
+                  </p>
 
-                    <span
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-                        provider.availability === 'Available'
-                          ? 'bg-green-100 text-green-800'
-                          : provider.availability === 'Busy'
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      {provider.availability || 'Unknown'}
-                    </span>
+                  <div className="mt-5 space-y-4 border-t border-[#EEECE5] pt-5">
+                    <InfoItem
+                      label="Contact person"
+                      value={provider.contactPerson}
+                    />
+                    <InfoItem label="Phone" value={provider.phoneNumber} />
+                    <InfoItem label="Email" value={provider.email} />
+                    <InfoItem label="Address" value={provider.address} />
+                    <InfoItem
+                      label="Availability"
+                      value={provider.availability || 'Registered provider'}
+                    />
                   </div>
                 </article>
               ))}
@@ -741,343 +799,389 @@ function AdminDashboard() {
           )}
         </section>
 
+        <div className="h-px bg-[#E4E2D9]" />
+
         {/* RESCUE REPORTS */}
-{/* RESCUE REPORTS */}
-<section className="rounded-[28px] border border-[#E9DFCE] bg-white p-5 shadow-sm sm:p-8">
+        <section id="rescue-reports">
+          <SectionHeading
+            eyebrow="04 / Animal welfare operations"
+            title="Rescue reports"
+            description="Review reported cases, inspect AI-assisted observations, find suitable providers and manage rescue progress."
+            count={reports.length}
+          />
 
-  <SectionHeading
-    eyebrow="Animal welfare coordination"
-    title="Animal Rescue Reports"
-    description="Review reported stray or injured animals and coordinate rescue operations."
-    count={reports.length}
-  />
+          <Message>{rescueMessage}</Message>
+          <Message type="error">{rescueError}</Message>
 
-  {rescueMessage && (
-    <div role="status" className="mb-5 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold text-green-800">
-      {rescueMessage}
-    </div>
-  )}
+          {rescueLoading ? (
+            <div className="space-y-5">
+              {[1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-96 animate-pulse rounded-2xl bg-[#E9E7DF]"
+                />
+              ))}
+            </div>
+          ) : reports.length === 0 ? (
+            <EmptyState
+              title="No rescue reports"
+              description="Submitted animal rescue reports will appear here for review and coordination."
+            />
+          ) : (
+            <div className="space-y-6">
+              {reports.map((report) => {
+                const reportId = report._id;
+                const recommendationData = recommendations[reportId];
 
-  {rescueError && (
-    <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
-      {rescueError}
-    </div>
-  )}
+                const suggestedProviders = Array.isArray(
+  recommendationData?.recommendations
+)
+  ? recommendationData.recommendations
+  : [];
 
-  {rescueLoading ? (
-    <p className="py-8 text-center text-sm text-[#718084]">
-      Loading rescue reports...
-    </p>
-  ) : reports.length === 0 ? (
-    <EmptyState
-      title="No rescue reports yet"
-      description="Animal reports submitted through PawsomeAdapt will appear here."
-    />
-  ) : (
-    <div className="space-y-5">
-      {reports.map((report) => (
-        <article
-          key={report._id}
-          className="overflow-hidden rounded-2xl border border-[#E9DFCE] bg-[#FFF8EA]"
-        >
+                return (
+                  <article
+                    key={reportId}
+                    className="overflow-hidden rounded-2xl border border-[#E7E5DC] bg-white shadow-sm"
+                  >
+                    {/* REPORT HEADER */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEECE5] bg-[#FBFAF7] px-5 py-5 sm:px-7">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B87350]">
+                          Rescue case
+                        </p>
+                        <h3 className="mt-1 text-lg font-bold text-[#263B32]">
+                          {report.reportId || report._id}
+                        </h3>
+                        <p className="mt-1 text-xs text-[#92958C]">
+                          Submitted {formatDate(report.createdAt)}
+                        </p>
+                      </div>
+                      <StatusBadge status={report.status} />
+                    </div>
 
-        
-{/* REPORT DETAILS */}
-<div className="grid gap-4 p-4 lg:grid-cols-[220px_1fr]">
+                    <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[260px_1fr]">
+                      {/* REPORT IMAGE */}
+                      <div>
+                        <div className="h-56 overflow-hidden rounded-2xl bg-[#E8EEE5] lg:h-64">
+                          {report.photo || report.image ? (
+                            <img
+                              src={report.photo || report.image}
+                              alt="Reported animal"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-sm text-[#777D73]">
+                              No report image
+                            </div>
+                          )}
+                        </div>
 
-  {/* PET IMAGE */}
-  <div className="h-48 overflow-hidden rounded-xl bg-[#F0EBDD] lg:h-52">
-    {report.image ? (
-      <img
-        src={report.image}
-        alt="Reported animal"
-        className="h-full w-full object-cover"
-      />
-    ) : (
-      <div className="flex h-full items-center justify-center text-sm text-[#718084]">
-        Image unavailable
-      </div>
-    )}
-  </div>
-
-  {/* REPORT INFORMATION */}
-  <div className="min-w-0">
-
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-[#C77A0A]">
-          Rescue case
-        </p>
-        <h3 className="mt-1 text-xl font-black text-[#082F40]">
-          Report {report.reportId}
-        </h3>
-      </div>
-
-      <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${statusColors[report.status] || 'bg-gray-100 text-gray-700'}`}>
-        {report.status}
-      </span>
-    </div>
-
-    {/* BASIC DETAILS */}
-    <div className="mt-4 grid grid-cols-2 gap-2.5">
-      {[
-        ['Animal', report.animalType || 'Not specified'],
-        ['Reporter', report.reporterName || 'Not provided'],
-        ['Phone', report.phoneNumber || 'Not provided'],
-        ['Location', report.location?.address || 'Not provided']
-      ].map(([label, value]) => (
-        <div key={label} className="rounded-xl bg-white px-3 py-2.5">
-          <p className="text-[11px] text-[#899595]">{label}</p>
-          <p className="mt-1 break-words text-sm font-bold text-[#082F40]">
-            {value}
-          </p>
-        </div>
-      ))}
-    </div>
-
-    {/* DESCRIPTION */}
-    <div className="mt-4">
-      <h4 className="text-sm font-extrabold text-[#082F40]">
-        Report description
-      </h4>
-      <p className="mt-1 whitespace-pre-line text-sm leading-5 text-[#718084]">
-        {report.description || 'No description provided.'}
-      </p>
-    </div>
-
-    <p className="mt-3 text-[11px] text-[#899595]">
-      Reported: {report.createdAt ? new Date(report.createdAt).toLocaleString() : 'Date unavailable'}
-    </p>
-
-    {/* AI OBSERVATIONS */}
-    <div className="mt-4 rounded-xl border border-[#E9D5AE] bg-[#FCEFD9] p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-extrabold text-[#082F40]">
-          AI Image Observations
-        </h4>
-        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#A85B00]">
-          AI assisted
-        </span>
-      </div>
-
-      <p className="mt-2 text-sm leading-5 text-[#607176]">
-        {report.aiAnalysis?.visibleObservations || 'AI analysis not available.'}
-      </p>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-white p-2.5">
-          <p className="text-[11px] text-[#899595]">Possible issue</p>
-          <p className="mt-1 text-sm font-bold text-[#082F40]">
-            {report.aiAnalysis?.possibleIssue || 'Not available'}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-white p-2.5">
-          <p className="text-[11px] text-[#899595]">Suggested urgency</p>
-          <p className="mt-1 text-sm font-bold text-[#082F40]">
-            {report.aiAnalysis?.suggestedUrgency || 'Unknown'}
-          </p>
-        </div>
-      </div>
-
-      <p className="mt-2 text-[11px] text-[#8A795F]">
-        AI observations are not a veterinary diagnosis.
-      </p>
-    </div>
-
-    {/* ASSIGNED PROVIDER */}
-    {report.assignedProvider && (
-      <div className="mt-3 rounded-xl border border-green-200 bg-green-50 p-3">
-        <h4 className="text-sm font-extrabold text-green-900">
-          Assigned Rescue Provider
-        </h4>
-        <p className="mt-1 text-sm font-bold text-green-800">
-          {report.assignedProvider.organizationName || 'Rescue Provider'}
-        </p>
-        <p className="text-xs text-green-700">
-          {report.assignedProvider.phoneNumber || 'Contact unavailable'}
-        </p>
-      </div>
-    )}
-
-  </div>
-</div>
-
-
-                  {/* PROVIDER RECOMMENDATIONS */}
-                  <div className="border-t border-[#E9DFCE] p-5 sm:p-6">
-                    <h4 className="text-lg font-black text-[#082F40]">
-                      Provider Recommendations
-                    </h4>
-
-                    <p className="mt-1 text-sm text-[#718084]">
-                      Find suitable verified providers for this rescue case.
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => fetchRecommendations(report._id)}
-                      disabled={
-                        recommendationLoading === report._id ||
-                        Boolean(report.assignedProvider)
-                      }
-                      className="mt-4 rounded-full bg-[#082F40] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#124C60] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {report.assignedProvider
-                        ? 'Provider Already Assigned'
-                        : recommendationLoading === report._id
-                          ? 'Finding providers...'
-                          : 'Find Suitable Providers'}
-                    </button>
-
-                    {recommendations[report._id] && (
-                      <div className="mt-5 space-y-3">
-
-                        {recommendations[report._id].gpsAvailable === false && (
-                          <p className="rounded-xl bg-orange-50 p-4 text-sm text-orange-800">
-                            GPS coordinates are unavailable. Review provider locations manually before assigning.
+                        <div className="mt-4 rounded-xl bg-[#F7F5EF] p-4">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#92958C]">
+                            Animal type
                           </p>
-                        )}
-
-                        {recommendations[report._id].count === 0 && (
-                          <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                            No suitable verified and available providers found.
+                          <p className="mt-1 font-bold text-[#263B32]">
+                            {report.animalType || 'Not specified'}
                           </p>
-                        )}
+                        </div>
+                      </div>
 
-                        {recommendations[report._id].recommendations?.map((item) => (
-                          <div
-                            key={item.provider._id}
-                            className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E9DFCE] bg-white p-5 md:flex-row md:items-center"
-                          >
-                            <div>
-                              <h5 className="font-extrabold text-[#082F40]">
-                                {item.provider.organizationName || item.provider.contactPerson || 'Rescue Provider'}
-                              </h5>
+                      {/* REPORT DETAILS */}
+                      <div className="min-w-0">
+                        <div className="grid gap-5 sm:grid-cols-2">
+                          <InfoItem
+                            label="Reporter"
+                            value={report.reporterName}
+                          />
+                          <InfoItem
+                            label="Phone number"
+                            value={report.phoneNumber}
+                          />
+                          <InfoItem
+                            label="Location"
+                            value={
+                              report.location?.address ||
+                              report.address ||
+                              'Not provided'
+                            }
+                          />
+                          <InfoItem
+                            label="Submitted"
+                            value={formatDate(report.createdAt)}
+                          />
+                        </div>
 
-                              <p className="mt-1 text-sm text-[#718084]">
-                                {item.provider.providerType}
-                              </p>
+                        <div className="mt-6">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#92958C]">
+                            Report description
+                          </p>
+                          <p className="mt-2 whitespace-pre-line text-sm leading-7 text-[#687269]">
+                            {report.description || 'No description provided.'}
+                          </p>
+                        </div>
 
-                              <div className="mt-3 space-y-1 text-sm text-[#607176]">
-                                <p>Location: {item.provider.location?.address || 'Not provided'}</p>
-                                <p>Phone: {item.provider.phoneNumber || 'Not provided'}</p>
+                        {/* AI OBSERVATIONS */}
+                        {report.aiAnalysis && (
+                          <div className="mt-6 rounded-2xl border border-[#E2E8DE] bg-[#F5F8F2] p-5">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#36594A]">
+                                  AI-assisted assessment
+                                </p>
+                                <h4 className="mt-1 font-bold text-[#263B32]">
+                                  Photo observations
+                                </h4>
                               </div>
 
-                              <p className="mt-3 text-sm font-bold text-[#16718A]">
-                                {item.distance !== null
-                                  ? `${item.distance} km away`
-                                  : 'Distance unavailable - manual review required'}
+                              {report.aiAnalysis.suggestedUrgency && (
+                                <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#A75D45]">
+                                  {report.aiAnalysis.suggestedUrgency} urgency
+                                </span>
+                              )}
+                            </div>
+
+                            {report.aiAnalysis.possibleIssue && (
+                              <p className="mt-4 text-sm leading-6 text-[#39483D]">
+                                <strong>Possible issue:</strong>{' '}
+                                {report.aiAnalysis.possibleIssue}
+                              </p>
+                            )}
+
+                            {report.aiAnalysis.visibleObservations && (
+                              <p className="mt-3 text-sm leading-6 text-[#687269]">
+                                <strong>Observations:</strong>{' '}
+                                {Array.isArray(
+                                  report.aiAnalysis.visibleObservations
+                                )
+                                  ? report.aiAnalysis.visibleObservations.join(
+                                      ', '
+                                    )
+                                  : report.aiAnalysis.visibleObservations}
+                              </p>
+                            )}
+
+                            {report.aiAnalysis.disclaimer && (
+                              <p className="mt-4 border-t border-[#E2E8DE] pt-3 text-[11px] leading-5 text-[#92958C]">
+                                {report.aiAnalysis.disclaimer}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* ASSIGNED PROVIDER */}
+                        {report.assignedProvider && (
+                          <div className="mt-5 rounded-2xl border border-[#D5E2D3] bg-[#E8EEE5] p-5">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#36594A]">
+                              Assigned rescue provider
+                            </p>
+                            <h4 className="mt-2 font-bold text-[#263B32]">
+                              {report.assignedProvider.organizationName ||
+                                report.assignedProvider.contactPerson ||
+                                report.assignedProvider.name ||
+                                'Provider assigned'}
+                            </h4>
+                            {report.assignedProvider.phoneNumber && (
+                              <p className="mt-1 text-xs text-[#687269]">
+                                {report.assignedProvider.phoneNumber}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* RECOMMENDATIONS */}
+                        <div className="mt-6">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <h4 className="font-bold text-[#263B32]">
+                                Provider recommendations
+                              </h4>
+                              <p className="mt-1 text-xs text-[#92958C]">
+                                Find nearby verified providers for this case.
                               </p>
                             </div>
 
                             <button
                               type="button"
-                              onClick={() =>
-                                handleAssignProvider(
-                                  report._id,
-                                  item.provider._id
-                                )
+                              disabled={
+                                recommendationLoading === reportId ||
+                                processingId === reportId
                               }
-                              disabled={processingId === report._id}
-                              className="shrink-0 rounded-full bg-[#27845A] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1D6B48] disabled:opacity-50"
+                              onClick={() => fetchRecommendations(reportId)}
+                              className="rounded-xl bg-[#36594A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#263B32] disabled:opacity-50"
                             >
-                              {processingId === report._id
-                                ? 'Assigning...'
-                                : 'Assign Provider'}
+                              {recommendationLoading === reportId
+                                ? 'Finding providers...'
+                                : 'Find providers'}
                             </button>
                           </div>
-                        ))}
+
+                          {recommendationData && (
+                            <div className="mt-4 space-y-3">
+                              {recommendationData.gpsAvailable === false && (
+                                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                                  GPS coordinates are not available for this
+                                  report. Provider recommendations may be
+                                  limited.
+                                </p>
+                              )}
+
+                              {suggestedProviders.length === 0 ? (
+                                <p className="rounded-xl bg-[#F7F5EF] p-4 text-sm text-[#777D73]">
+                                  No suitable provider recommendations are
+                                  currently available.
+                                </p>
+                              ) : (
+                               
+suggestedProviders.map((item) => {
+  const provider = item.provider;
+  const providerId = provider?._id;
+
+  if (!providerId) return null;
+
+  return (
+    <div
+      key={providerId}
+      className="flex flex-col justify-between gap-4 rounded-xl border border-[#E7E5DC] p-4 sm:flex-row sm:items-center"
+    >
+      <div className="min-w-0">
+        <h5 className="font-bold text-[#263B32]">
+          {provider.organizationName ||
+            provider.contactPerson ||
+            provider.name ||
+            'Rescue provider'}
+        </h5>
+
+        <p className="mt-1 text-xs text-[#777D73]">
+          {provider.providerType || 'Verified provider'}
+        </p>
+
+        {provider.phoneNumber && (
+          <p className="mt-1 text-xs text-[#777D73]">
+            {provider.phoneNumber}
+          </p>
+        )}
+
+        {typeof item.distance === 'number' && (
+          <p className="mt-2 text-xs font-semibold text-[#36594A]">
+            {item.distance.toFixed(1)} km away
+          </p>
+        )}
+
+        {item.distance === null && (
+          <p className="mt-2 text-xs text-[#92958C]">
+            Distance unavailable
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        disabled={processingId === reportId}
+        onClick={() =>
+          handleAssignProvider(reportId, providerId)
+        }
+        className="shrink-0 rounded-xl border border-[#36594A] px-4 py-2.5 text-xs font-bold text-[#36594A] transition hover:bg-[#E8EEE5] disabled:opacity-50"
+      >
+        {processingId === reportId
+          ? 'Assigning...'
+          : 'Assign provider'}
+      </button>
+    </div>
+  );
+})
+
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* ADMIN STATUS CONTROL */}
+                        <div className="mt-7 border-t border-[#EEECE5] pt-6">
+                          <h4 className="font-bold text-[#263B32]">
+                            Manage rescue progress
+                          </h4>
+                          <p className="mt-1 text-xs text-[#92958C]">
+                            Add an internal note and update the current case
+                            status.
+                          </p>
+
+                          <div className="mt-4">
+                            <label
+                              htmlFor={`admin-note-${reportId}`}
+                              className="mb-2 block text-xs font-bold text-[#687269]"
+                            >
+                              Admin notes
+                            </label>
+                            <textarea
+                              id={`admin-note-${reportId}`}
+                              rows={3}
+                              value={adminNotes[reportId] || ''}
+                              onChange={(event) =>
+                                setAdminNotes((previous) => ({
+                                  ...previous,
+                                  [reportId]: event.target.value,
+                                }))
+                              }
+                              placeholder="Add any important update or instructions..."
+                              className="w-full resize-y rounded-xl border border-[#E2E1D9] bg-[#FBFAF7] px-4 py-3 text-sm text-[#263B32] outline-none transition placeholder:text-[#A4A69E] focus:border-[#36594A] focus:ring-2 focus:ring-[#36594A]/10"
+                            />
+                          </div>
+
+                          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                            <div className="flex-1">
+                              <label
+                                htmlFor={`status-${reportId}`}
+                                className="mb-2 block text-xs font-bold text-[#687269]"
+                              >
+                                Update status
+                              </label>
+
+                              <select
+                                id={`status-${reportId}`}
+                                value={report.status || 'Pending Review'}
+                                onChange={(event) =>
+                                  handleStatusUpdate(
+                                    reportId,
+                                    event.target.value
+                                  )
+                                }
+                                disabled={processingId === reportId}
+                                className="w-full rounded-xl border border-[#E2E1D9] bg-[#FBFAF7] px-4 py-3 text-sm font-medium text-[#263B32] outline-none focus:border-[#36594A] focus:ring-2 focus:ring-[#36594A]/10 disabled:opacity-50"
+                              >
+                                {RESCUE_STATUSES.map((status) => (
+                                  <option key={status} value={status}>
+                                    {status}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            {processingId === reportId && (
+                              <span className="pb-3 text-xs text-[#92958C]">
+                                Updating...
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    )}
-                  </div>
-
-                  {/* RESCUE STATUS MANAGEMENT */}
-                  <div className="border-t border-[#E9DFCE] bg-[#F7F2E7] p-5 sm:p-6">
-                    <h4 className="text-lg font-black text-[#082F40]">
-                      Manage Rescue Progress
-                    </h4>
-
-                    <p className="mt-1 text-sm text-[#718084]">
-                      Add administrative notes and update the current rescue status.
-                    </p>
-
-                    <div className="mt-5">
-                      <label
-                        htmlFor={`admin-notes-${report._id}`}
-                        className="mb-2 block text-sm font-bold text-[#082F40]"
-                      >
-                        Admin Notes
-                      </label>
-
-                      <textarea
-                        id={`admin-notes-${report._id}`}
-                        value={adminNotes[report._id] ?? report.adminNotes ?? ''}
-                        onChange={(event) =>
-                          setAdminNotes((previous) => ({
-                            ...previous,
-                            [report._id]: event.target.value
-                          }))
-                        }
-                        placeholder="Enter rescue updates or additional notes..."
-                        rows={3}
-                        className="w-full resize-y rounded-2xl border border-[#DED4C3] bg-white p-4 text-sm text-[#082F40] outline-none transition focus:border-[#F39200] focus:ring-2 focus:ring-[#F39200]/15"
-                      />
                     </div>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
-                      <div>
-                        <label
-                          htmlFor={`rescue-status-${report._id}`}
-                          className="mb-2 block text-sm font-bold text-[#082F40]"
-                        >
-                          Update Status
-                        </label>
-
-                        <select
-                          id={`rescue-status-${report._id}`}
-                          value={report.status}
-                          onChange={(event) =>
-                            handleStatusUpdate(report._id, event.target.value)
-                          }
-                          disabled={processingId === report._id}
-                          className="w-full rounded-2xl border border-[#DED4C3] bg-white p-3.5 text-sm font-semibold text-[#082F40] outline-none transition focus:border-[#F39200] disabled:opacity-50"
-                        >
-                          {RESCUE_STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {status}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {processingId === report._id && (
-                        <p className="self-end pb-3 text-sm font-semibold text-[#718084]">
-                          Updating...
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
 
-        {/* FOOTER NOTE */}
-        <div className="mt-10 rounded-3xl bg-[#082F40] px-6 py-7 text-center text-white sm:px-10">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#F8B84B]">
-            PawsomeAdapt
+        {/* FOOTER */}
+        <footer className="border-t border-[#E4E2D9] pt-7 text-center">
+          <p className="text-xs font-semibold tracking-wide text-[#36594A]">
+            PAWSOMEADAPT ADMINISTRATION
           </p>
-          <h3 className="mt-2 text-xl font-black">
-            Every action can save a life.
-          </h3>
-          <p className="mt-2 text-sm text-[#C0D0D3]">
-            Thank you for helping animals find safety, care and loving homes.
+          <p className="mt-2 text-[11px] text-[#92958C]">
+            Helping every animal find care, safety and a home.
           </p>
-        </div>
-
+        </footer>
       </main>
     </div>
   );

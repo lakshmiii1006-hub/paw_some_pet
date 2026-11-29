@@ -10,17 +10,70 @@ const API_BASE = (
 const API_URL = `${API_BASE}/api/pets`;
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-[#DCE5E3] bg-white px-4 py-3.5 text-sm text-[#082F40] placeholder:text-[#91A2A5] outline-none transition-all focus:border-[#0C514E] focus:ring-4 focus:ring-[#0C514E]/10';
+  'w-full rounded-xl border border-[#DCE4D8] bg-[#FDFCF8] px-4 py-3.5 text-sm text-[#263B32] placeholder:text-[#9AA397] outline-none transition-all focus:border-[#36594A] focus:ring-4 focus:ring-[#36594A]/10';
 
 const LABEL_CLASS =
-  'mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#49616A]';
+  'mb-2.5 block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#526B58]';
+
+function readAuthUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem('authUser') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function SectionTitle({ number, title, description, accent = 'green' }) {
+  const numberStyle =
+    accent === 'terracotta'
+      ? 'bg-[#F3E5DC] text-[#A9684F]'
+      : 'bg-[#E8EEE5] text-[#36594A]';
+
+  return (
+    <div className="mb-6 flex items-center gap-4">
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold ${numberStyle}`}
+      >
+        {number}
+      </span>
+
+      <div>
+        <h2 className="text-lg font-bold tracking-tight text-[#263B32]">
+          {title}
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-[#899389]">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ChoiceButton({ active, children, onClick, accent = 'green' }) {
+  const activeStyle =
+    accent === 'terracotta'
+      ? 'border-[#B87350] bg-[#F3E5DC] text-[#8F563F] shadow-sm'
+      : 'border-[#36594A] bg-[#36594A] text-white shadow-md shadow-[#36594A]/10';
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-xl border px-3 py-3.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#B87350]/40 ${
+        active
+          ? activeStyle
+          : 'border-[#DCE4D8] bg-white text-[#617065] hover:border-[#8DA28D] hover:bg-[#F4F6F0]'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 
 function AddPetListing() {
   const navigate = useNavigate();
-
-  const user = JSON.parse(
-    sessionStorage.getItem('authUser') || 'null'
-  );
+  const user = readAuthUser();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -150,31 +203,23 @@ function AddPetListing() {
     }
   };
 
-  const optionClass = (active) =>
-    `rounded-xl border px-3 py-3.5 text-sm font-semibold transition-all duration-200 ${
-      active
-        ? 'border-[#0C514E] bg-[#0C514E] text-white shadow-md shadow-[#0C514E]/10'
-        : 'border-[#DCE5E3] bg-white text-[#49616A] hover:border-[#0C514E] hover:bg-[#F1F7F2]'
-    }`;
-
   if (!hasAccess) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFF8EA] px-5 py-16">
-        <div className="w-full max-w-md rounded-3xl border border-[#E9DFCE] bg-white p-9 text-center shadow-xl shadow-[#082F40]/5">
-
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF1DE] text-2xl font-bold text-[#F39200]">
+      <main className="flex min-h-screen items-center justify-center bg-[#F7F5EF] px-5 py-16">
+        <div className="w-full max-w-md rounded-[28px] border border-[#E5E8DF] bg-white p-8 text-center shadow-[0_15px_45px_rgba(38,59,50,0.07)] sm:p-10">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3E5DC] text-2xl font-bold text-[#A9684F]">
             !
           </div>
 
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#F39200]">
+          <p className="mb-2 mt-6 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B87350]">
             Access restricted
           </p>
 
-          <h1 className="text-2xl font-bold text-[#082F40]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#263B32]">
             A space for pet caregivers
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-[#718388]">
+          <p className="mt-3 text-sm leading-7 text-[#7B877D]">
             Registered pet owners, rescuers and shelters can
             create pet listings on PawsomeAdapt.
           </p>
@@ -182,7 +227,7 @@ function AddPetListing() {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="mt-7 w-full rounded-xl bg-[#082F40] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0C514E]"
+            className="mt-7 w-full rounded-xl bg-[#36594A] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#263B32] focus:outline-none focus:ring-2 focus:ring-[#B87350] focus:ring-offset-2"
           >
             Return Home
           </button>
@@ -192,111 +237,89 @@ function AddPetListing() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFF8EA] px-4 py-8 text-[#082F40] sm:px-6 sm:py-12">
-
+    <main className="min-h-screen bg-[#F7F5EF] px-4 py-7 text-[#263B32] sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto max-w-5xl">
 
-        {/* TOP NAVIGATION */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-
+        {/* Top navigation */}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#587078] transition hover:text-[#0C514E]"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#718071] transition hover:text-[#36594A]"
           >
-            <span aria-hidden="true">←</span>
+            <span className="transition group-hover:-translate-x-1">←</span>
             Back
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-[#D9E6DF] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#0C514E]">
+            <span className="rounded-full border border-[#DCE4D8] bg-white px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#36594A]">
               PawsomeAdapt
             </span>
 
-            <span className="rounded-full bg-[#EAF1ED] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#527068]">
+            <span className="rounded-full bg-[#E8EEE5] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#526B58]">
               {user.role}
             </span>
           </div>
         </div>
 
-        {/* HERO SECTION */}
-        <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[#082F40] px-6 py-10 text-white sm:px-10 sm:py-14">
-
-          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
-
-          <div className="pointer-events-none absolute -right-5 -top-12 h-44 w-44 rounded-full border border-white/10" />
-
-          <div className="pointer-events-none absolute -bottom-24 right-36 h-52 w-52 rounded-full bg-[#0C514E]/40 blur-3xl" />
+        {/* Hero */}
+        <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[#263B32] px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-12">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border-[45px] border-white/[0.035]" />
+          <div className="pointer-events-none absolute -bottom-32 right-[20%] h-72 w-72 rounded-full bg-[#36594A]/70 blur-3xl" />
+          <div className="pointer-events-none absolute right-12 top-10 hidden h-36 w-36 rounded-full border border-[#D9A17F]/20 lg:block" />
 
           <div className="relative z-10 max-w-2xl">
-
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6B45B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F39200]" />
-              Give a life a new beginning
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D9A17F]" />
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#E6C8B2]">
+                Give a life a new beginning
+              </span>
             </div>
 
-            <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="mt-6 text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl">
               Every life deserves
-              <span className="block text-[#F6B45B]">
+              <span className="mt-1 block text-[#D9A17F]">
                 a loving home.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-[#D5DED5] sm:text-base">
               Behind every pet is a story waiting for a happy
               ending. Share their story and help them find the
               care, safety and love they deserve.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-5 text-xs font-medium text-white/65">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F39200]" />
-                Create a profile
-              </span>
-
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F39200]" />
-                Get reviewed
-              </span>
-
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F39200]" />
-                Find a loving home
-              </span>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[#D5DED5]">
+              {[
+                'Create a profile',
+                'Get reviewed',
+                'Find a loving home'
+              ].map((item) => (
+                <span key={item} className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D9A17F]" />
+                  {item}
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* FORM */}
+        {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="overflow-hidden rounded-[26px] border border-[#E9DFCE] bg-white shadow-xl shadow-[#082F40]/5"
+          className="overflow-hidden rounded-[26px] border border-[#E5E8DF] bg-white shadow-[0_10px_35px_rgba(38,59,50,0.045)]"
         >
+          <div className="space-y-9 p-5 sm:p-8 lg:p-10">
 
-          <div className="space-y-9 p-5 sm:p-9">
-
-            {/* SECTION 01 - PHOTO */}
+            {/* Section 01 - Photo */}
             <section>
+              <SectionTitle
+                number="01"
+                title="A face to remember"
+                description="Upload a clear photograph of the pet."
+              />
 
-              <div className="mb-5 flex items-center gap-3">
-
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3EE] text-sm font-bold text-[#0C514E]">
-                  01
-                </span>
-
-                <div>
-                  <h2 className="text-base font-bold text-[#082F40]">
-                    A face to remember
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-[#87979A]">
-                    Upload a clear photograph of the pet
-                  </p>
-                </div>
-              </div>
-
-              <label className="group relative flex min-h-[230px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#C9D9D2] bg-[#F7FAF7] transition hover:border-[#0C514E] hover:bg-[#F0F7F2]">
-
+              <label className="group relative flex min-h-[240px] cursor-pointer items-center justify-center overflow-hidden rounded-[22px] border-2 border-dashed border-[#C9D5C7] bg-[#F6F8F3] transition duration-300 hover:border-[#78947A] hover:bg-[#F0F4ED]">
                 {preview ? (
                   <>
                     <img
@@ -305,28 +328,27 @@ function AddPetListing() {
                       className="h-[280px] w-full object-cover"
                     />
 
-                    <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-[#082F40]/70 via-transparent to-transparent p-5 transition sm:opacity-0 sm:group-hover:opacity-100">
-                      <span className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#0C514E] shadow-lg">
+                    <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-[#17271F]/75 via-transparent to-transparent p-5 transition sm:opacity-0 sm:group-hover:opacity-100">
+                      <span className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#36594A] shadow-lg">
                         Change photograph
                       </span>
                     </div>
                   </>
                 ) : (
                   <div className="px-5 py-12 text-center">
-
-                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F0E9] text-2xl font-semibold text-[#0C514E]">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8EEE5] text-3xl font-medium text-[#36594A]">
                       +
                     </div>
 
-                    <p className="text-sm font-bold text-[#082F40]">
+                    <p className="text-sm font-bold text-[#263B32]">
                       Choose a pet photograph
                     </p>
 
-                    <p className="mt-2 text-xs text-[#87979A]">
+                    <p className="mt-2 text-xs text-[#899389]">
                       Click here to browse your device
                     </p>
 
-                    <span className="mt-4 inline-block rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#718388]">
+                    <span className="mt-4 inline-block rounded-full border border-[#E1E7DC] bg-white px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-[#718071]">
                       JPG · PNG · WEBP · Max 5 MB
                     </span>
                   </div>
@@ -341,29 +363,16 @@ function AddPetListing() {
               </label>
             </section>
 
-            <div className="border-t border-[#EAEDE7]" />
+            <div className="h-px bg-[#EAEDE7]" />
 
-            {/* SECTION 02 - BASIC DETAILS */}
+            {/* Section 02 - Pet details */}
             <section className="space-y-5">
+              <SectionTitle
+                number="02"
+                title="Meet your companion"
+                description="Tell us their basic details."
+              />
 
-              <div className="mb-5 flex items-center gap-3">
-
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3EE] text-sm font-bold text-[#0C514E]">
-                  02
-                </span>
-
-                <div>
-                  <h2 className="text-base font-bold text-[#082F40]">
-                    Meet your companion
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-[#87979A]">
-                    Tell us their basic details
-                  </p>
-                </div>
-              </div>
-
-              {/* NAME */}
               <div>
                 <label className={LABEL_CLASS}>
                   Pet name *
@@ -381,9 +390,7 @@ function AddPetListing() {
                 />
               </div>
 
-              {/* SPECIES AND BREED */}
               <div className="grid gap-5 sm:grid-cols-2">
-
                 <div>
                   <label className={LABEL_CLASS}>
                     Species *
@@ -391,15 +398,13 @@ function AddPetListing() {
 
                   <div className="grid grid-cols-2 gap-2">
                     {['Dog', 'Cat'].map((item) => (
-                      <button
+                      <ChoiceButton
                         key={item}
-                        type="button"
-                        aria-pressed={formData.type === item}
+                        active={formData.type === item}
                         onClick={() => selectOption('type', item)}
-                        className={optionClass(formData.type === item)}
                       >
                         {item}
-                      </button>
+                      </ChoiceButton>
                     ))}
                   </div>
                 </div>
@@ -421,9 +426,7 @@ function AddPetListing() {
                 </div>
               </div>
 
-              {/* AGE AND GENDER */}
               <div className="grid gap-5 sm:grid-cols-2">
-
                 <div>
                   <label className={LABEL_CLASS}>
                     Age in years *
@@ -449,21 +452,18 @@ function AddPetListing() {
 
                   <div className="grid grid-cols-3 gap-2">
                     {['Male', 'Female', 'Unknown'].map((item) => (
-                      <button
+                      <ChoiceButton
                         key={item}
-                        type="button"
-                        aria-pressed={formData.gender === item}
+                        active={formData.gender === item}
                         onClick={() => selectOption('gender', item)}
-                        className={optionClass(formData.gender === item)}
                       >
                         {item}
-                      </button>
+                      </ChoiceButton>
                     ))}
                   </div>
                 </div>
               </div>
 
-              {/* SIZE */}
               <div>
                 <label className={LABEL_CLASS}>
                   Size *
@@ -471,133 +471,116 @@ function AddPetListing() {
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {['Small', 'Medium', 'Large', 'Unknown'].map((item) => (
-                    <button
+                    <ChoiceButton
                       key={item}
-                      type="button"
-                      aria-pressed={formData.size === item}
+                      active={formData.size === item}
                       onClick={() => selectOption('size', item)}
-                      className={optionClass(formData.size === item)}
                     >
                       {item}
-                    </button>
+                    </ChoiceButton>
                   ))}
                 </div>
               </div>
             </section>
 
-            <div className="border-t border-[#EAEDE7]" />
+            <div className="h-px bg-[#EAEDE7]" />
 
-            {/* SECTION 03 - LISTING TYPE AND STORY */}
+            {/* Section 03 - Listing and story */}
             <section className="space-y-5">
+              <SectionTitle
+                number="03"
+                title="Their story matters"
+                description="Help people understand their needs and personality."
+                accent="terracotta"
+              />
 
-              <div className="mb-5 flex items-center gap-3">
-
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF1DE] text-sm font-bold text-[#C87917]">
-                  03
-                </span>
-
-                <div>
-                  <h2 className="text-base font-bold text-[#082F40]">
-                    Their story matters
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-[#87979A]">
-                    Help people understand their needs
-                  </p>
-                </div>
-              </div>
-
-              {/* LISTING TYPE */}
               <div>
                 <label className={LABEL_CLASS}>
                   Listing type *
                 </label>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-
-                  {/* ADOPTION */}
                   <button
                     type="button"
                     aria-pressed={formData.listingType === 'Adoption'}
                     onClick={() => selectOption('listingType', 'Adoption')}
-                    className={`rounded-2xl border p-5 text-left transition-all ${
+                    className={`rounded-2xl border p-5 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#36594A]/30 ${
                       formData.listingType === 'Adoption'
-                        ? 'border-[#0C514E] bg-[#EFF7F2] ring-2 ring-[#0C514E]/10'
-                        : 'border-[#DCE5E3] bg-white hover:border-[#0C514E]'
+                        ? 'border-[#36594A] bg-[#EDF3EB] ring-2 ring-[#36594A]/10'
+                        : 'border-[#E1E7DC] bg-white hover:border-[#8DA28D]'
                     }`}
                   >
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#082F40]">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-base font-bold text-[#263B32]">
                         Adoption
                       </span>
 
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
-                        formData.listingType === 'Adoption'
-                          ? 'border-[#0C514E] bg-[#0C514E] text-white'
-                          : 'border-[#C7D5D0] text-transparent'
-                      }`}>
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
+                          formData.listingType === 'Adoption'
+                            ? 'border-[#36594A] bg-[#36594A] text-white'
+                            : 'border-[#C9D5C7] text-transparent'
+                        }`}
+                      >
                         ✓
                       </span>
                     </div>
 
-                    <p className="text-xs leading-5 text-[#718388]">
-                      Help a pet find a loving forever home.
-                      Suitable for pets looking for a new family
-                      through the adoption process.
+                    <p className="mt-3 text-xs leading-6 text-[#78847A]">
+                      Help a pet find a loving forever home through
+                      the adoption process.
                     </p>
 
-                    <span className="mt-4 inline-block rounded-full bg-[#E2F0E8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0C514E]">
+                    <span className="mt-4 inline-block rounded-full bg-[#DCE9DA] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#36594A]">
                       Find a forever home
                     </span>
                   </button>
 
-                  {/* REHOMING */}
                   <button
                     type="button"
                     aria-pressed={formData.listingType === 'Rehoming'}
                     onClick={() => selectOption('listingType', 'Rehoming')}
-                    className={`rounded-2xl border p-5 text-left transition-all ${
+                    className={`rounded-2xl border p-5 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#B87350]/30 ${
                       formData.listingType === 'Rehoming'
-                        ? 'border-[#F39200] bg-[#FFF8EC] ring-2 ring-[#F39200]/10'
-                        : 'border-[#DCE5E3] bg-white hover:border-[#F39200]'
+                        ? 'border-[#B87350] bg-[#F8EEE8] ring-2 ring-[#B87350]/10'
+                        : 'border-[#E1E7DC] bg-white hover:border-[#C49A83]'
                     }`}
                   >
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#082F40]">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-base font-bold text-[#263B32]">
                         Rehoming
                       </span>
 
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
-                        formData.listingType === 'Rehoming'
-                          ? 'border-[#F39200] bg-[#F39200] text-white'
-                          : 'border-[#C7D5D0] text-transparent'
-                      }`}>
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
+                          formData.listingType === 'Rehoming'
+                            ? 'border-[#B87350] bg-[#B87350] text-white'
+                            : 'border-[#C9D5C7] text-transparent'
+                        }`}
+                      >
                         ✓
                       </span>
                     </div>
 
-                    <p className="text-xs leading-5 text-[#718388]">
-                      Help a pet currently in someone's care
-                      transition safely into a suitable new home.
+                    <p className="mt-3 text-xs leading-6 text-[#78847A]">
+                      Help a pet currently in someone's care transition
+                      safely into a suitable new home.
                     </p>
 
-                    <span className="mt-4 inline-block rounded-full bg-[#FFF0D9] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B76A12]">
+                    <span className="mt-4 inline-block rounded-full bg-[#F0DED3] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#955D46]">
                       A caring new beginning
                     </span>
                   </button>
-
                 </div>
               </div>
 
-              {/* DESCRIPTION */}
               <div>
-                <div className="mb-2 flex items-center justify-between gap-3">
-
-                  <label className={LABEL_CLASS}>
+                <div className="mb-2.5 flex items-center justify-between gap-3">
+                  <label className={`${LABEL_CLASS} mb-0`}>
                     Description and temperament *
                   </label>
 
-                  <span className="text-[11px] tabular-nums text-[#87979A]">
+                  <span className="text-[11px] tabular-nums text-[#929B8F]">
                     {formData.description.length} characters
                   </span>
                 </div>
@@ -609,21 +592,21 @@ function AddPetListing() {
                   placeholder="Tell us about their personality, vaccination status, energy level, habits and the kind of family they would thrive with..."
                   rows={5}
                   required
-                  className={`${INPUT_CLASS} resize-y leading-6`}
+                  className={`${INPUT_CLASS} resize-y leading-7`}
                 />
 
-                <p className="mt-2 text-xs leading-5 text-[#87979A]">
-                  Honest details help people understand the pet
-                  and make responsible adoption decisions.
+                <p className="mt-2 text-xs leading-5 text-[#929B8F]">
+                  Honest details help people understand the pet and
+                  make responsible adoption decisions.
                 </p>
               </div>
             </section>
 
-            {/* ERROR AND SUCCESS */}
+            {/* Feedback */}
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-700"
+                className="rounded-xl border border-[#E9C9BF] bg-[#F8EAE5] px-4 py-3.5 text-sm font-medium leading-6 text-[#A65D4B]"
               >
                 {error}
               </div>
@@ -632,33 +615,31 @@ function AddPetListing() {
             {success && (
               <div
                 role="status"
-                className="rounded-xl border border-green-200 bg-green-50 px-4 py-3.5 text-sm text-green-800"
+                className="rounded-xl border border-[#C8D9C9] bg-[#E9F0E7] px-4 py-3.5 text-sm font-semibold leading-6 text-[#36594A]"
               >
                 {success}
               </div>
             )}
           </div>
 
-          {/* SUBMISSION FOOTER */}
-          <div className="border-t border-[#EAEDE7] bg-[#FFFDF8] px-5 py-6 sm:px-9">
-
+          {/* Submit footer */}
+          <div className="border-t border-[#EAEDE7] bg-[#FBFAF5] px-5 py-6 sm:px-8 lg:px-10">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
               <div className="max-w-sm">
-                <p className="text-sm font-bold text-[#082F40]">
+                <p className="text-sm font-bold text-[#263B32]">
                   One profile. A chance at a new life.
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-[#87979A]">
-                  Your listing will be reviewed by our team
-                  before becoming publicly visible.
+                <p className="mt-1.5 text-xs leading-5 text-[#899389]">
+                  Your listing will be reviewed by our team before
+                  becoming publicly visible.
                 </p>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#0C514E] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-[#0C514E]/15 transition-all hover:-translate-y-0.5 hover:bg-[#082F40] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#36594A] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-[#36594A]/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#263B32] focus:outline-none focus:ring-2 focus:ring-[#B87350] focus:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {loading ? 'Submitting listing...' : 'Submit Pet Listing'}
 
@@ -670,11 +651,9 @@ function AddPetListing() {
           </div>
         </form>
 
-        {/* FOOTER */}
-        <p className="mt-6 text-center text-xs text-[#91A09B]">
+        <p className="mt-7 text-center text-xs text-[#929B8F]">
           PawsomeAdapt · Every companion deserves a place to belong.
         </p>
-
       </div>
     </main>
   );

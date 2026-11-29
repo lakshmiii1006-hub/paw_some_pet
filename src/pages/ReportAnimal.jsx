@@ -8,10 +8,10 @@ const API_BASE = (
 const API_URL = `${API_BASE}/api/rescue`;
 
 const inputClass =
-  'w-full rounded-xl border border-[#DCE5E3] bg-white px-4 py-3 text-sm text-[#082F40] outline-none transition focus:border-[#0C514E] focus:ring-2 focus:ring-[#0C514E]/10 placeholder:text-slate-400';
+  'w-full rounded-xl border border-[#DCE1D8] bg-white px-4 py-3.5 text-sm text-[#263B32] outline-none transition placeholder:text-[#A1A79F] focus:border-[#36594A] focus:ring-2 focus:ring-[#36594A]/10';
 
 const labelClass =
-  'mb-2 block text-sm font-semibold text-[#082F40]';
+  'mb-2 block text-sm font-semibold text-[#36594A]';
 
 function ReportAnimal() {
   const [form, setForm] = useState({
@@ -219,7 +219,6 @@ function ReportAnimal() {
       setLatitude('');
       setLongitude('');
       setLocationMessage('');
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -243,78 +242,149 @@ function ReportAnimal() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8EA] px-4 py-10 md:py-14">
+    <main className="min-h-screen overflow-hidden bg-[#F7F5EF] text-[#263B32]">
 
-      <div className="mx-auto max-w-5xl">
+      <style>{`
+        @keyframes reportReveal {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
 
-        {/* PAGE INTRODUCTION */}
+        .report-reveal {
+          animation: reportReveal .65s ease-out both;
+        }
 
-        <div className="mb-8 text-center">
+        @media (prefers-reduced-motion: reduce) {
+          .report-reveal {
+            animation: none;
+          }
+        }
+      `}</style>
 
-          <span className="inline-flex items-center rounded-full border border-[#F39200]/30 bg-[#F39200]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#9A5700]">
-            PawsomeAdapt Animal Rescue
-          </span>
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10 lg:py-20">
 
-          <h1 className="mt-5 text-3xl font-black tracking-tight text-[#082F40] md:text-5xl">
-            Be the reason a life gets saved.
-          </h1>
+        {/* INTRODUCTION */}
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
-            Every animal deserves care, safety and a chance to be loved.
-            Tell us about an animal in need so rescue assistance can be
-            coordinated.
-          </p>
+        <section className="report-reveal mb-12 grid items-center gap-10 lg:grid-cols-[1fr_0.7fr]">
 
-        </div>
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E8EEE5] px-4 py-2">
+              <span className="h-2 w-2 rounded-full bg-[#B87350]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#36594A]">
+                PAWSOMEADAPT · RESCUE NETWORK
+              </span>
+            </div>
 
-        {/* MAIN FORM CARD */}
+            <h1 className="mt-7 text-5xl font-semibold leading-[1.05] tracking-[-0.045em] text-[#263B32] sm:text-6xl lg:text-7xl">
+              Be the reason
+              <br />
+              a life gets
+              <br />
+              <span className="font-serif font-normal italic text-[#B87350]">
+                another chance.
+              </span>
+            </h1>
 
-        <div className="overflow-hidden rounded-3xl border border-[#E9DFCE] bg-white shadow-[0_18px_60px_rgba(8,47,64,0.08)]">
+            <p className="mt-6 max-w-xl text-sm leading-8 text-[#788278] sm:text-base">
+              Spotted an injured, abandoned or unwell animal?
+              Your report can help connect that animal with people
+              who can provide the care it needs.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <span className="rounded-full border border-[#DCE1D8] px-4 py-2 text-xs font-medium text-[#526B58]">
+                No account required
+              </span>
+              <span className="rounded-full border border-[#DCE1D8] px-4 py-2 text-xs font-medium text-[#526B58]">
+                Photo-based reporting
+              </span>
+              <span className="rounded-full border border-[#DCE1D8] px-4 py-2 text-xs font-medium text-[#526B58]">
+                Track your report
+              </span>
+            </div>
+          </div>
+
+          <div className="relative hidden lg:block">
+            <div className="relative h-[390px] overflow-hidden rounded-sm bg-[#E8EEE5]">
+              <img
+                src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=85"
+                alt="Dogs together outdoors"
+                className="h-full w-full object-cover"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-[#263B32]/70 via-transparent to-transparent" />
+
+              <div className="absolute bottom-7 left-7 right-7 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#E6B49A]">
+                  EVERY REPORT MATTERS
+                </p>
+                <p className="mt-2 max-w-sm font-serif text-3xl italic">
+                  Kindness begins when someone chooses to care.
+                </p>
+              </div>
+            </div>
+
+            <div className="absolute -bottom-5 -left-5 bg-[#E8EEE5] px-6 py-4 shadow-lg">
+              <p className="font-serif text-xl italic text-[#36594A]">
+                See. Report. Help.
+              </p>
+            </div>
+          </div>
+
+        </section>
+
+        {/* FORM CONTAINER */}
+
+        <section className="report-reveal overflow-hidden rounded-3xl border border-[#E0E5DC] bg-white shadow-[0_20px_65px_rgba(38,59,50,0.08)]">
 
           {/* FORM HEADER */}
 
-          <div className="relative overflow-hidden bg-[#082F40] px-6 py-8 text-white md:px-10 md:py-10">
+          <div className="relative overflow-hidden bg-[#263B32] px-6 py-9 text-white sm:px-10 sm:py-11">
 
             <div className="relative z-10 max-w-2xl">
-
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#F39200]">
-                Animal Rescue Report
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#D9A184]">
+                ANIMAL RESCUE REPORT
               </p>
 
-              <h2 className="mt-3 text-2xl font-bold md:text-3xl">
-                Help us understand what happened.
+              <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Tell us how we can help.
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                Share a photo, describe the animal's condition and tell us
-                where it needs help. You can submit a report without
-                creating an account.
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#C4CEC2]">
+                Provide the animal's details, a photograph and its
+                location. Our rescue coordination process can then
+                review the report.
               </p>
-
             </div>
 
-            <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
-            <div className="absolute -bottom-24 right-28 h-48 w-48 rounded-full bg-[#0C514E]/40 blur-2xl" />
+            <div className="absolute -right-12 -top-24 h-64 w-64 rounded-full border-[35px] border-white/5" />
+            <div className="absolute -bottom-28 right-32 h-56 w-56 rounded-full bg-[#B87350]/20 blur-3xl" />
 
           </div>
 
-          <div className="p-5 md:p-10">
+          <div className="p-5 sm:p-8 lg:p-10">
 
             {success ? (
 
               /* SUCCESS SCREEN */
 
-              <div className="mx-auto max-w-2xl py-5">
+              <div className="mx-auto max-w-2xl py-8">
 
                 <div className="text-center">
 
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#0C514E]/10">
+                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#E8EEE5]">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
-                      className="h-8 w-8 text-[#0C514E]"
+                      className="h-9 w-9 text-[#36594A]"
                     >
                       <path
                         d="M5 12.5 9.5 17 19 7"
@@ -324,43 +394,47 @@ function ReportAnimal() {
                     </svg>
                   </div>
 
-                  <h2 className="mt-5 text-2xl font-black text-[#082F40]">
-                    Your report has been received.
+                  <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.25em] text-[#B87350]">
+                    REPORT SUCCESSFULLY SUBMITTED
+                  </p>
+
+                  <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#263B32]">
+                    Thank you for stepping in.
                   </h2>
 
-                  <p className="mt-3 text-sm leading-7 text-slate-600">
-                    Thank you for taking the time to help an animal in need.
-                    Keep your private tracking details safe so you can check
-                    the progress of your report.
+                  <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#788278]">
+                    Your report has been received. Keep your tracking
+                    details safe so you can check the progress of the
+                    rescue request.
                   </p>
 
                 </div>
 
-                <div className="mt-8 space-y-5 rounded-2xl border border-[#DCE5E3] bg-[#F7F9F6] p-5 md:p-7">
+                <div className="mt-9 space-y-6 rounded-2xl border border-[#DCE1D8] bg-[#F7F5EF] p-6 sm:p-8">
 
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#89958A]">
                       Report ID
                     </p>
-                    <p className="mt-2 break-all text-lg font-bold text-[#082F40]">
+                    <p className="mt-2 break-all text-lg font-bold text-[#263B32]">
                       {success.reportId}
                     </p>
                   </div>
 
-                  <div className="border-t border-[#DCE5E3] pt-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <div className="border-t border-[#DCE1D8] pt-5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#89958A]">
                       Private Tracking Token
                     </p>
-                    <p className="mt-2 break-all font-mono text-sm font-semibold text-[#0C514E]">
+                    <p className="mt-2 break-all font-mono text-sm font-semibold text-[#36594A]">
                       {success.trackingToken}
                     </p>
                   </div>
 
-                  <div className="border-t border-[#DCE5E3] pt-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <div className="border-t border-[#DCE1D8] pt-5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#89958A]">
                       Current Status
                     </p>
-                    <span className="mt-2 inline-flex rounded-full bg-[#F39200]/15 px-3 py-1.5 text-sm font-bold text-[#9A5700]">
+                    <span className="mt-3 inline-flex rounded-full bg-[#E8EEE5] px-4 py-2 text-xs font-bold text-[#36594A]">
                       {success.status}
                     </span>
                   </div>
@@ -370,7 +444,7 @@ function ReportAnimal() {
                 <button
                   type="button"
                   onClick={copyTrackingDetails}
-                  className="mt-6 w-full rounded-xl bg-[#0C514E] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#083E3B]"
+                  className="mt-6 w-full rounded-xl bg-[#36594A] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#263B32]"
                 >
                   Copy Tracking Details
                 </button>
@@ -381,9 +455,9 @@ function ReportAnimal() {
                   </p>
                 )}
 
-                <p className="mt-4 text-center text-xs leading-6 text-slate-500">
-                  Important: Save both details. Your tracking token is private
-                  and is required to check your report status.
+                <p className="mt-4 text-center text-xs leading-6 text-[#89958A]">
+                  Save both details. Your private tracking token is
+                  required to check your report status.
                 </p>
 
                 <button
@@ -392,7 +466,7 @@ function ReportAnimal() {
                     setSuccess(null);
                     setError('');
                   }}
-                  className="mt-5 w-full rounded-xl border border-[#0C514E] px-5 py-3.5 text-sm font-bold text-[#0C514E] transition hover:bg-[#0C514E]/5"
+                  className="mt-5 w-full rounded-xl border border-[#36594A] px-6 py-3.5 text-sm font-semibold text-[#36594A] transition hover:bg-[#E8EEE5]"
                 >
                   Submit Another Report
                 </button>
@@ -401,38 +475,42 @@ function ReportAnimal() {
 
             ) : (
 
-              <form onSubmit={handleSubmit} className="space-y-9">
+              <form onSubmit={handleSubmit} className="space-y-10">
 
                 {error && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-700"
+                  >
                     {error}
                   </div>
                 )}
 
-                {/* SECTION 01: ANIMAL DETAILS */}
+                {/* SECTION 01 */}
 
                 <section>
 
-                  <div className="mb-6 flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0C514E]/10 text-sm font-black text-[#0C514E]">
+                  <div className="mb-7 flex items-center gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEE5] text-sm font-bold text-[#36594A]">
                       01
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-[#082F40]">
+                      <h3 className="text-lg font-semibold text-[#263B32]">
                         Animal Information
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Tell us about the animal that needs help.
+                      <p className="mt-1 text-xs text-[#89958A]">
+                        Help us identify the animal and understand its condition.
                       </p>
                     </div>
+
                   </div>
 
                   <div className="space-y-6">
 
                     <div>
                       <label className={labelClass}>
-                        Animal Type <span className="text-[#F39200]">*</span>
+                        Animal Type <span className="text-[#B87350]">*</span>
                       </label>
 
                       <select
@@ -449,21 +527,22 @@ function ReportAnimal() {
                       </select>
                     </div>
 
-                    <div>
+                    {/* IMAGE UPLOAD */}
 
+                    <div>
                       <label className={labelClass}>
-                        Animal Photo <span className="text-[#F39200]">*</span>
+                        Animal Photograph <span className="text-[#B87350]">*</span>
                       </label>
 
-                      <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C8D9D5] bg-[#F7F9F6] px-5 py-9 text-center transition hover:border-[#0C514E] hover:bg-[#0C514E]/5">
+                      <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D0DBCE] bg-[#F7F9F6] px-5 py-10 text-center transition hover:border-[#36594A] hover:bg-[#E8EEE5]/50">
 
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0C514E] shadow-sm">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#36594A] shadow-sm transition group-hover:scale-105">
                           <svg
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="1.7"
-                            className="h-6 w-6"
+                            className="h-7 w-7"
                           >
                             <rect x="3" y="3" width="18" height="18" rx="3" />
                             <circle cx="8.5" cy="8.5" r="1.5" />
@@ -471,16 +550,16 @@ function ReportAnimal() {
                           </svg>
                         </div>
 
-                        <span className="mt-4 text-sm font-bold text-[#082F40]">
-                          {image ? 'Change animal photo' : 'Upload an animal photo'}
+                        <span className="mt-4 text-sm font-semibold text-[#263B32]">
+                          {image ? 'Choose a different photo' : 'Upload an animal photo'}
                         </span>
 
-                        <span className="mt-2 text-xs text-slate-500">
-                          Click to browse your device · JPG, PNG or other image formats
+                        <span className="mt-2 text-xs text-[#89958A]">
+                          Select an image from your device
                         </span>
 
-                        <span className="mt-1 text-xs text-slate-400">
-                          Maximum file size: 5 MB
+                        <span className="mt-2 text-[10px] font-medium uppercase tracking-wider text-[#A1A79F]">
+                          JPG · PNG · Maximum 5 MB
                         </span>
 
                         <input
@@ -488,13 +567,13 @@ function ReportAnimal() {
                           accept="image/*"
                           onChange={handleImageChange}
                           className="hidden"
-                          required={!image}
+                          
                         />
 
                       </label>
 
                       {imagePreview && (
-                        <div className="relative mt-4 overflow-hidden rounded-2xl border border-[#DCE5E3] bg-[#F7F9F6] p-2">
+                        <div className="mt-5 overflow-hidden rounded-2xl border border-[#DCE1D8] bg-[#F7F5EF] p-3">
 
                           <img
                             src={imagePreview}
@@ -502,29 +581,29 @@ function ReportAnimal() {
                             className="max-h-80 w-full rounded-xl object-contain"
                           />
 
-                          <div className="flex items-center justify-between gap-3 px-2 py-3">
-                            <p className="min-w-0 truncate text-xs font-medium text-[#0C514E]">
-                              {image.name}
-                            </p>
+                          <div className="flex items-center justify-between gap-3 px-1 pt-3">
+  <p className="min-w-0 truncate text-xs font-medium text-[#526B58]">
+    {image?.name || 'Animal photo'}
+  </p>
 
                             <button
                               type="button"
                               onClick={() => setImage(null)}
-                              className="shrink-0 text-xs font-bold text-red-600 hover:text-red-700"
+                              className="shrink-0 text-xs font-semibold text-[#B87350] hover:text-[#965D43]"
                             >
-                              Remove
+                              Remove photo
                             </button>
                           </div>
 
                         </div>
                       )}
-
                     </div>
 
-                    <div>
+                    {/* DESCRIPTION */}
 
+                    <div>
                       <label className={labelClass}>
-                        Describe the Animal's Condition <span className="text-[#F39200]">*</span>
+                        Describe the Animal's Condition <span className="text-[#B87350]">*</span>
                       </label>
 
                       <textarea
@@ -538,43 +617,42 @@ function ReportAnimal() {
                         className={`${inputClass} resize-y`}
                       />
 
-                      <div className="mt-2 flex justify-between text-xs text-slate-400">
-                        <span>Include any details that could help rescuers.</span>
+                      <div className="mt-2 flex justify-between text-xs text-[#A1A79F]">
+                        <span>Include details that could help rescuers.</span>
                         <span>{form.description.length}/2000</span>
                       </div>
-
                     </div>
 
                   </div>
-
                 </section>
 
-                <div className="border-t border-[#E9DFCE]" />
+                <div className="border-t border-[#E5E9E1]" />
 
-                {/* SECTION 02: CONTACT DETAILS */}
+                {/* SECTION 02 */}
 
                 <section>
 
-                  <div className="mb-6 flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0C514E]/10 text-sm font-black text-[#0C514E]">
+                  <div className="mb-7 flex items-center gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEE5] text-sm font-bold text-[#36594A]">
                       02
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-[#082F40]">
+                      <h3 className="text-lg font-semibold text-[#263B32]">
                         Your Contact Details
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        So the rescue coordination team can reach you.
+                      <p className="mt-1 text-xs text-[#89958A]">
+                        Details for rescue coordination.
                       </p>
                     </div>
+
                   </div>
 
                   <div className="grid gap-5 md:grid-cols-2">
 
                     <div>
                       <label className={labelClass}>
-                        Your Name <span className="font-normal text-slate-400">(Optional)</span>
+                        Your Name <span className="font-normal text-[#A1A79F]">(Optional)</span>
                       </label>
 
                       <input
@@ -590,7 +668,7 @@ function ReportAnimal() {
 
                     <div>
                       <label className={labelClass}>
-                        Mobile Number <span className="text-[#F39200]">*</span>
+                        Mobile Number <span className="text-[#B87350]">*</span>
                       </label>
 
                       <input
@@ -613,8 +691,8 @@ function ReportAnimal() {
                         className={inputClass}
                       />
 
-                      <p className="mt-2 text-xs text-slate-500">
-                        Used for rescue coordination.
+                      <p className="mt-2 text-xs text-[#89958A]">
+                        Used by the rescue team to coordinate assistance.
                       </p>
                     </div>
 
@@ -622,37 +700,42 @@ function ReportAnimal() {
 
                 </section>
 
-                <div className="border-t border-[#E9DFCE]" />
+                <div className="border-t border-[#E5E9E1]" />
 
-                {/* SECTION 03: LOCATION */}
+                {/* SECTION 03 */}
 
                 <section>
 
-                  <div className="mb-6 flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0C514E]/10 text-sm font-black text-[#0C514E]">
+                  <div className="mb-7 flex items-center gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEE5] text-sm font-bold text-[#36594A]">
                       03
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-[#082F40]">
-                        Where did you spot the animal?
+                      <h3 className="text-lg font-semibold text-[#263B32]">
+                        Animal Location
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Accurate location details help rescuers find the animal.
+                      <p className="mt-1 text-xs text-[#89958A]">
+                        Help the rescue team find the animal.
                       </p>
                     </div>
+
                   </div>
 
-                  <div className="rounded-2xl border border-[#DCE5E3] bg-[#F7F9F6] p-5">
+                  {/* GPS CARD */}
 
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="rounded-2xl border border-[#DCE1D8] bg-[#F7F9F6] p-5 sm:p-6">
+
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
                       <div>
-                        <p className="text-sm font-bold text-[#082F40]">
-                          Capture GPS coordinates
+                        <p className="text-sm font-semibold text-[#263B32]">
+                          Use your current GPS location
                         </p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
-                          Use your current location if you are near the animal.
+
+                        <p className="mt-2 max-w-md text-xs leading-6 text-[#89958A]">
+                          If you are near the animal, capture your
+                          coordinates to help rescuers locate it more accurately.
                         </p>
                       </div>
 
@@ -660,27 +743,42 @@ function ReportAnimal() {
                         type="button"
                         onClick={getCurrentLocation}
                         disabled={locationLoading}
-                        className="shrink-0 rounded-xl bg-[#0C514E] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#083E3B] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#36594A] px-5 py-3.5 text-xs font-semibold text-white transition hover:bg-[#263B32] disabled:cursor-not-allowed disabled:opacity-50"
                       >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                        >
+                          <path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z" />
+                          <circle cx="12" cy="9" r="2.5" />
+                        </svg>
+
                         {locationLoading
-                          ? 'Getting Location...'
-                          : 'Use My GPS Location'}
+                          ? 'Getting location...'
+                          : 'Capture GPS'}
                       </button>
 
                     </div>
 
                     {locationMessage && (
-                      <p className="mt-4 rounded-lg bg-white px-3 py-3 text-xs leading-5 text-[#0C514E]">
+                      <p
+                        role="status"
+                        className="mt-5 rounded-xl border border-[#DCE1D8] bg-white px-4 py-3 text-xs leading-6 text-[#526B58]"
+                      >
                         {locationMessage}
                       </p>
                     )}
 
                     {latitude !== '' && longitude !== '' && (
-                      <div className="mt-4 rounded-lg border border-[#0C514E]/20 bg-white p-3">
-                        <p className="text-xs font-bold text-[#0C514E]">
+                      <div className="mt-4 rounded-xl border border-[#C9D9C7] bg-[#E8EEE5] p-4">
+                        <p className="text-xs font-bold text-[#36594A]">
                           GPS coordinates captured
                         </p>
-                        <p className="mt-1 break-all text-xs text-slate-500">
+
+                        <p className="mt-2 break-all font-mono text-xs text-[#526B58]">
                           {latitude}, {longitude}
                         </p>
                       </div>
@@ -688,10 +786,11 @@ function ReportAnimal() {
 
                   </div>
 
-                  <div className="mt-5">
+                  {/* ADDRESS */}
 
+                  <div className="mt-6">
                     <label className={labelClass}>
-                      Complete Address / Landmark <span className="text-[#F39200]">*</span>
+                      Complete Address / Landmark <span className="text-[#B87350]">*</span>
                     </label>
 
                     <textarea
@@ -705,17 +804,20 @@ function ReportAnimal() {
                       className={`${inputClass} resize-y`}
                     />
 
+                    <p className="mt-2 text-xs text-[#89958A]">
+                      GPS is optional. A clear written address is required.
+                    </p>
                   </div>
 
                 </section>
 
                 {/* SAFETY NOTICE */}
 
-                <div className="rounded-2xl border border-[#F39200]/30 bg-[#FFF8EA] p-5">
+                <div className="rounded-2xl border border-[#E7C9B7] bg-[#F7EDE6] p-5 sm:p-6">
 
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-4">
 
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F39200]/15 text-[#9A5700]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B87350]/10 text-[#B87350]">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -728,11 +830,11 @@ function ReportAnimal() {
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-bold text-[#082F40]">
+                      <h3 className="text-sm font-semibold text-[#754C39]">
                         Important Safety Information
                       </h3>
 
-                      <p className="mt-2 text-xs leading-6 text-slate-600">
+                      <p className="mt-2 text-xs leading-6 text-[#80695D]">
                         If the animal is severely injured or in immediate
                         danger, contact a local veterinarian, animal rescue
                         organisation or emergency service directly. Do not
@@ -747,19 +849,27 @@ function ReportAnimal() {
 
                 {/* SUBMIT */}
 
-                <div className="pt-1">
+                <div className="pt-2">
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-xl bg-[#F39200] px-6 py-4 text-sm font-black text-[#082F40] shadow-sm transition hover:bg-[#E58400] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#36594A] px-6 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263B32] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {submitting
-                      ? 'Submitting Rescue Report...'
-                      : 'Submit Rescue Report'}
+                    {submitting ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        Submitting Rescue Report...
+                      </>
+                    ) : (
+                      <>
+                        Submit Rescue Report
+                        <span className="text-lg">→</span>
+                      </>
+                    )}
                   </button>
 
-                  <p className="mt-4 text-center text-xs leading-6 text-slate-500">
+                  <p className="mt-4 text-center text-xs leading-6 text-[#89958A]">
                     Your contact information is used for rescue coordination
                     and is not displayed in public tracking results.
                   </p>
@@ -771,22 +881,20 @@ function ReportAnimal() {
             )}
 
           </div>
+        </section>
 
-        </div>
-
-        {/* BOTTOM MESSAGE */}
+        {/* FOOTER MESSAGE */}
 
         {!success && (
-          <div className="mt-7 text-center">
-            <p className="text-sm font-semibold text-[#0C514E]">
-              A small act of kindness can change an animal's entire life.
+          <div className="mt-9 text-center">
+            <p className="font-serif text-xl italic text-[#B87350]">
+              One report can make a difference.
             </p>
           </div>
         )}
 
       </div>
-
-    </div>
+    </main>
   );
 }
 
